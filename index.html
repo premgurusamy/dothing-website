@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#F0F0F0" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
-  <title>DOTHING — Tasks, Done</title>
+  <title>DOTHING — Tasks &amp; Focus</title>
   <meta name="description" content="Less managing. More doing. The simplest way to get things done on iPhone." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://dothing.app/" />
-  <meta property="og:title" content="DOTHING — Tasks, Done" />
+  <meta property="og:title" content="DOTHING — Tasks &amp; Focus" />
   <meta property="og:description" content="Less managing. More doing. The simplest way to get things done on iPhone." />
   <meta property="og:image" content="https://dothing.app/og-image.png?v=3" />
   <meta property="og:image:width" content="1200" />
@@ -18,102 +18,178 @@
   <meta property="og:image:alt" content="Less managing. More doing. DOTHING on an iPhone, held in a hand." />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:url" content="https://dothing.app/" />
-  <meta name="twitter:title" content="DOTHING — Tasks, Done" />
+  <meta name="twitter:title" content="DOTHING — Tasks &amp; Focus" />
   <meta name="twitter:description" content="Less managing. More doing." />
   <meta name="twitter:image" content="https://dothing.app/og-image.png?v=3" />
   <meta name="apple-itunes-app" content="app-id=6761752907">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- Inter stands in for Apple's own font on Windows and Android. -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="preload" as="image" type="image/avif" media="(prefers-color-scheme: light)"
-        imagesrcset="hand-light-1000.avif 1000w, hand-light-1700.avif 1700w"
-        imagesizes="(max-aspect-ratio: 1/1) 108vw, (max-width: 699px) 108vw, 49vw" />
-  <link rel="preload" as="image" type="image/avif" media="(prefers-color-scheme: dark)"
-        imagesrcset="hand-dark-1000.avif 1000w, hand-dark-1700.avif 1700w"
-        imagesizes="(max-aspect-ratio: 1/1) 108vw, (max-width: 699px) 108vw, 49vw" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #FFFFFF;
+      /* The app's canvas colour (Color.DOTHING.canvas): pale grey in light, black in dark. */
+      --bg: #F0F0F0;
       --text: #000000;
       --grey: #86868B;
+      --dot: rgba(0, 0, 0, 0.125);
+      --tile: #FFFFFF;
       --vh: 1vh;
     }
     @supports (height: 1svh) {
       :root { --vh: 1svh; }
     }
     @media (prefers-color-scheme: dark) {
-      :root { --bg: #000000; --text: #FFFFFF; }
+      :root { --bg: #000000; --text: #FFFFFF; --dot: rgba(255, 255, 255, 0.125); --tile: #1C1C1E; }
     }
 
-    html, body { height: 100%; }
+    html { overflow-x: clip; }
 
     body {
-      background: var(--bg);
+      /* The whole page on the app's dotted paper (DotGrid in the app): 2-point dots,
+         20 points apart, an eighth of the text colour, centred across the window. */
+      background: radial-gradient(circle, var(--dot) 1px, transparent 1.25px) 50% 0 / 20px 20px var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Helvetica Neue', Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      overflow: hidden;
     }
 
     a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 
     /*
-      The page is drawn on a stage the size of the mockup, scaled to fit the
-      window and set on its bottom edge, so the hand always meets the bottom.
-      Desktop: 2000 × 1422. Phone: 393 × 852. One unit (--u) is one mockup pixel.
+      ── The first screen: a bar, the headline, a line about the app, the App Store
+      badge with a code to scan beside it, and under them the phone ──
+      --W is the headline's width, --P the measure the phone is sized from.
     */
-    .page {
+    .hero {
+      --W: min(72vw, calc(var(--vh) * 78));
+      --P: min(88vw, calc(var(--vh) * 95));
+      --k: tan(atan2(var(--W), 1872px));
+      /* Room at the top for the bar, which stays fixed over the page. */
+      padding: clamp(112px, 15vh, 168px) 0 0;
+      text-align: center;
+      overflow-x: clip;
+    }
+    /* The bar: fixed to the top of the window over the page's column, with no fill of its own. */
+    .bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px clamp(16px, 6vw, 64px);
+      font-weight: 500;
+    }
+    .bar .name { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em; }
+    .bar .name img { display: block; width: 40px; height: 40px; }
+    .bar .go svg { display: block; width: 18px; height: 18px; margin-top: -2px; }
+    .bar .go { display: flex; align-items: center; gap: 8px; margin-left: auto; padding: 12px 22px 12px 18px; border-radius: 14px; background: var(--text); color: var(--bg); font-size: 16px; transition: opacity 0.2s ease; }
+    .bar .go:hover { opacity: 0.8; }
+    .headline {
       position: relative;
-      height: calc(var(--vh) * 100);
-      overflow: hidden;
+      z-index: 1;
+      width: var(--W);
+      height: calc(var(--hr, 0.34) * var(--W));
+      margin: 0 auto;
     }
 
-    .stage {
-      --u: min(calc(100vw / 2000), calc(var(--vh) * 100 / 1422));
+    /*
+      The headline in one slanted view per line (Prem, 26 Nov 2026): "Less
+      managing" starts tallest at its L and every letter is a little smaller
+      than the one before; "More doing" does the opposite, so the two lines
+      fit together as two wedges. A line is a point at the headline's middle,
+      scaled (--k) from a 1872-wide drawing to the page; its words are one run
+      of 400px letters, and the script at the foot of the page carries that
+      run's box onto its wedge (it has to measure the run first, so the
+      numbers aren't written here). --hr is the headline's height over its
+      width, set by the same script.
+    */
+    .line {
       position: absolute;
       left: 50%;
-      bottom: 0;
-      width: calc(2000 * var(--u));
-      height: calc(1422 * var(--u));
-      transform: translateX(-50%);
+      top: 0;
+      width: 0;
+      height: 0;
+      transform-origin: 0 0;
+      transform: scale(0.18);
+    }
+    @supports (width: calc(1px * tan(atan2(1px, 1px)))) {
+      .line { transform: scale(var(--k)); }
     }
 
-    .copy {
+    .run {
       position: absolute;
-      left: calc(250 * var(--u));
-      top: calc(476 * var(--u));
-      z-index: 1;
+      left: 0;
+      top: 0;
+      font-size: 400px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -10px;
+      white-space: nowrap;
+      transform-origin: 0 0;
+      /* Before the script has placed it: centred, flat, small enough to fit. */
+      transform: translate(-50%, 0) scale(0.6);
+      /* All four words in the one solid text colour: no greys, no fades. */
+      color: var(--text);
+    }
+    .line.two .run { transform: translate(-50%, 110%) scale(0.6); }
+
+    /* The phone's place under the button (.phone, further down). --c is its width, sized by the window. */
+    .trio {
+      --c: min(calc(1.05 * var(--P) / 2.48), calc(94vw / 2.6));
+      display: flex;
+      justify-content: center;
+      margin: clamp(36px, 5vw, 72px) auto 0;
+    }
+    .trio .phone { flex: none; width: calc(0.88 * var(--c)); margin: calc(0.17 * var(--c)) 0 0; }
+    /* The middle one overlaps its neighbours a little (the bezel picture has a thin
+       clear edge, so 0.08 here shows as about half that). */
+    .trio .phone.main { z-index: 1; width: var(--c); margin: 0 calc(-0.08 * var(--c)); }
+    /*
+      The side phones start hidden behind the middle one and slide out to their
+      places over the first stretch of scrolling (--d, half the screen's
+      height, set from the script): --q runs from 0 to 1. It only runs
+      when the script has marked the first screen .live; otherwise they stay out.
+    */
+
+    /* What the app is, in a line, between the phones and the badge. The phones
+       drift down toward it on scroll (see .trio), so it keeps its distance. */
+    .about {
+      max-width: 28em;
+      margin: clamp(20px, 2.6vw, 34px) auto 0;
+      padding: 0 24px;
+      font-size: clamp(16px, 1.4vw, 19px);
+      line-height: 1.4;
+      font-weight: 400;
+      text-align: center;
+      color: var(--text);
     }
 
-    h1 { font-weight: 700; }
+    /* Each sentence on its own line; where one has to wrap, it breaks into even lines, not one word left over. */
+    .about span { display: block; text-wrap: balance; }
 
-    .less {
-      display: block;
-      font-size: calc(44 * var(--u));
-      font-weight: 600;
-      line-height: 1.2;
-      letter-spacing: -0.01em;
-      color: var(--grey);
-    }
-
-    .more {
-      display: block;
-      margin-top: calc(20 * var(--u));
-      font-size: calc(134 * var(--u));
-      line-height: 0.866;
-      letter-spacing: -0.02em;
-    }
+    .get { display: flex; align-items: center; justify-content: center; gap: clamp(24px, 4vw, 56px); margin-top: clamp(24px, 3.5vw, 40px); }
+    .hero .badge { margin: 0; }
+    /* The code to scan: on its own white tile so it reads in dark as in light. Only where there's a computer's room for it. */
+    .scan { display: flex; align-items: center; gap: 16px; text-align: left; }
+    .scan svg { display: block; width: 84px; height: 84px; }
+    .scan p { max-width: 11.5em; font-size: 14px; font-weight: 400; line-height: 1.35; color: var(--grey); }
+    @media (max-width: 699px) { .scan { display: none; } }
 
     .badge {
       display: block;
       width: fit-content;
-      margin-top: calc(68 * var(--u));
+      margin: 0 auto;
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
     .badge:hover  { opacity: 0.75; transform: translateY(-1px); }
@@ -121,154 +197,1655 @@
     .badge picture { display: block; }
     .badge img {
       display: block;
-      height: calc(96 * var(--u));
+      height: 56px;
       width: auto;
     }
 
-    .note {
-      margin-top: calc(18 * var(--u));
-      font-size: max(calc(21 * var(--u)), min(12px, calc(29 * var(--u))));
-      line-height: 1.3;
-      color: var(--grey);
+    /*
+      ── Under the first screen: what the app does, a screen beside each ──
+      Sized by the window.
+    */
+    .features {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: clamp(48px, 9vw, 120px) clamp(24px, 6vw, 64px) 0;
     }
 
-    .hand {
-      position: absolute;
-      left: calc(650 * var(--u));
-      bottom: 0;
-      width: calc(977 * var(--u));
+    .feature {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: clamp(32px, 7vw, 96px);
+      padding: clamp(40px, 7vw, 96px) 0;
     }
-    .hand img {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
+    .feature:nth-child(even) .words { order: 2; }
 
-    .footer {
-      position: absolute;
-      left: calc(112 * var(--u));
-      right: calc(114 * var(--u));
-      bottom: calc(111 * var(--u));
-      z-index: 1;
-      display: flex;
-      justify-content: space-between;
-      font-size: max(13px, calc(21 * var(--u)));
-      line-height: 1.2;
+    /* A heading that must stay on one line. */
+    .oneline { white-space: nowrap; }
+    .feature h2, .last h2 {
+      font-size: clamp(34px, 5vw, 64px);
+      font-weight: 600;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
     }
-    .footer a { transition: opacity 0.2s ease; }
-    .footer a:hover { opacity: 0.6; }
+    .feature p, .last p {
+      margin-top: 18px;
+      max-width: 26em;
+      font-size: clamp(17px, 1.6vw, 21px);
+      line-height: 1.4;
+      font-weight: 500;
+      color: var(--text);
+    }
 
     /*
-      ── Phone: text on top, the hand below ──
-      Sized by the width alone, so the text sits exactly as in the mockup.
-      Safari's bars leave less than the mockup's 852 of height; the page
-      then scrolls a little to the bottom of the hand and the links.
-      Tablets stop growing at 1.3×.
+      A screenshot inside the iPhone bezel (shots/bezel.png, 980 × 2000, whose
+      clear screen opening runs from 50,44 and is 880 × 1912). The screenshot sits
+      in that opening, a hair larger so no gap shows, with the opening's corners;
+      the bezel is drawn over it.
     */
-    @media (max-aspect-ratio: 1/1), (max-width: 699px) {
-      html, body { height: auto; }
-      body { overflow: visible; }
-      .page,
-      .stage { --u: min(calc(100vw / 393), 1.3px); }
-      .page { height: max(calc(var(--vh) * 100), calc(852 * var(--u))); }
-      .stage {
-        width: calc(393 * var(--u));
-        height: calc(852 * var(--u));
-      }
-      .copy { left: calc(48 * var(--u)); top: calc(47.5 * var(--u)); }
-      .less { font-size: calc(24.4 * var(--u)); }
-      .more { margin-top: calc(12 * var(--u)); font-size: calc(64 * var(--u)); }
-      .badge { margin-top: calc(24.5 * var(--u)); }
-      .badge img { height: calc(48 * var(--u)); }
-      .note { margin-top: calc(15 * var(--u)); font-size: calc(14.5 * var(--u)); }
-      .hand { left: calc(24.8 * var(--u)); width: calc(425 * var(--u)); }
-      .footer {
-        left: calc(24.5 * var(--u));
-        right: calc(24.5 * var(--u));
-        bottom: calc(24 * var(--u));
-        font-size: calc(14.8 * var(--u));
-      }
+    .phone {
+      position: relative;
+      width: min(100%, 320px);
+      aspect-ratio: 980 / 2000;
+      margin: 0 auto;
+    }
+    .phone .screen {
+      position: absolute;
+      left: 4.9%;
+      top: 2.1%;
+      width: 90.2%;
+      height: 95.8%;
+    }
+    .phone .screen img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 14.6% / 6.75%;
+    }
+    /* A feature's clip lies over its still and fades in once it's playing (see
+       the script). Light and dark files, like the stills: clips/<name>-light.mp4. */
+    .phone video.screen {
+      display: block;
+      object-fit: cover;
+      border-radius: 14.6% / 6.75%;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .phone video.screen.on { opacity: 1; }
+    /*
+      A feature phone in 3D: a canvas a little bigger than the flat phone, on which a
+      model of the iPhone is drawn with the clip (or, before it plays, the still) on
+      its screen. Once it's drawn (.live) the flat picture, clip and frame step
+      aside; the clip goes on playing unseen, as the model's screen.
+    */
+    .phone canvas {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 112%;
+      height: 106%;
+      translate: -50% -50%;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .phone.live canvas { opacity: 1; }
+    /*
+      There is one 3D phone for the whole run from the headline to
+      the last feature (#stage, drawn by the last script): it holds the middle of
+      the window while the page scrolls under it, steps to the side each feature
+      keeps free for it, and turns once round between features to show the next
+      clip. The phones in the page then only mark its places (.staged hides
+      them), and each feature is a window tall so the phone can rest in it.
+    */
+    #stage {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 0;
+      display: none;
+      transform-origin: 0 0;
+      pointer-events: none;
+      will-change: transform;
+    }
+    .staged #stage { display: block; }
+    .staged .trio .phone, .staged .feature:not(.wide) .phone { opacity: 0; }
+    .staged .feature:not(.wide) { min-height: 100vh; }
+    /*
+      With the travelling phone, the features share one fixed panel (#deck, filled
+      by the last script from the features' own headings and paragraphs): every
+      heading down the left, the one in view dark and the rest pale, and that
+      feature's paragraph on the right, with the phone between them. A heading is
+      a button that scrolls to its feature. The words in the page itself are
+      still there for a reader that doesn't see the panel, only unseen.
+    */
+    .staged .feature:not(.wide) .words { opacity: 0; pointer-events: none; }
+    #deck {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: none;
+      align-items: center;
+      justify-content: flex-start;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 clamp(24px, 6vw, 64px);
+      pointer-events: none;
+      will-change: transform;
+    }
+    .staged #deck { display: flex; }
+    /* Wide: the list on the left half, each title a button, the one in view with its paragraph open under it; the phone on the right. */
+    #deck ol { display: grid; gap: clamp(14px, 2.6vh, 26px); width: 40%; list-style: none; }
+    #deck button {
+      display: block;
+      padding: 0;
+      border: 0;
+      background: none;
+      font: inherit;
+      font-size: clamp(18px, 1.7vw, 22px);
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      text-align: left;
+      color: var(--text);
+      opacity: 0.32;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: opacity 0.35s ease;
+    }
+    #deck button:hover { opacity: 0.6; }
+    #deck button[aria-current="true"] { opacity: 1; }
+    /* A title's paragraph: shut to nothing, opening smoothly for the feature in view. */
+    #deck li > div { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.45s ease, opacity 0.35s ease; }
+    #deck li > div > p { overflow: hidden; max-width: 24em; font-size: clamp(15px, 1.3vw, 17px); font-weight: 400; line-height: 1.45; color: var(--grey); }
+    #deck li > div > p::before { content: ''; display: block; height: 8px; }
+    #deck li.on > div { grid-template-rows: 1fr; opacity: 1; }
+    #deck .says { display: none; }
+    #deck .says p {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.35;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    #deck .says p.on { opacity: 1; }
+    #deck .dots { display: none; }
+    /* Narrow: the heading in view over the phone, its paragraph and a row of dots under it. */
+    @media (max-width: 699px) {
+      .staged #deck { flex-direction: column; justify-content: space-between; padding: 84px 24px calc(max(4.2vh, 26px) + env(safe-area-inset-bottom)); }
+      /* Each feature is exactly one window, with the phone's place at its middle and
+         its own (unseen) words lifted out of the way: the panel is a window tall
+         too, so it arrives and leaves edge to edge with the first and last feature
+         and never lies over the section after them. */
+      .staged .feature:not(.wide) { position: relative; display: grid; place-items: center; height: 100vh; min-height: 0; padding: 0; }
+      .staged .feature:not(.wide) .words { position: absolute; left: 0; right: 0; top: 0; }
+      .staged .feature:not(.wide) .phone { width: auto; height: 54vh; }
+      /* The titles share one cell, and so do the paragraphs: each stack is as tall as
+         its tallest, and the phone takes whatever height is left between them. */
+      #deck ol { display: grid; width: 100%; }
+      #deck li { grid-area: 1 / 1; }
+      #deck ol button { width: 100%; font-size: clamp(22px, 6.7vw, 30px); font-weight: 600; line-height: 1.08; letter-spacing: -0.02em; text-align: center; opacity: 0; pointer-events: none; }
+      #deck ol button[aria-current="true"] { opacity: 1; }
+      #deck li > div { display: none; }
+      #deck .says { display: grid; width: 100%; margin-top: auto; text-align: center; }
+      #deck .says p { position: static; grid-area: 1 / 1; }
+      /* The dots: a small pill. The feature in view is a bar that fills as its clip plays (--p, from the script). */
+      #deck .dots { --rest: color-mix(in srgb, var(--text) 38%, transparent); display: flex; align-self: center; align-items: center; gap: 12px; margin-top: 14px; padding: 11px 16px; border-radius: 999px; background: rgba(134, 134, 139, 0.18); }
+      #deck .dots button { position: relative; width: 8px; height: 8px; border-radius: 999px; background: var(--rest); opacity: 1; transition: width 0.35s ease; }
+      #deck .dots button::before { content: ''; position: absolute; inset: -11px -6px; }
+      #deck .dots button[aria-current="true"] { width: 44px; background: linear-gradient(to right, var(--text) calc(var(--p, 0) * 100%), var(--rest) 0); }
+    }
+    .phone.live picture { visibility: hidden; }
+    .phone.live video.screen, .phone.live video.screen.on { opacity: 0; }
+    .phone .bezel, .phone .bezel img {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /*
+      iPhone Duo, open: its screen is wide, so it takes the row whole. Same idea as
+      .phone, with the Duo's bezel (shots/duo-bezel.png, 2062 × 1498, opening from
+      80,80 and 1902 × 1338).
+    */
+    /* Words over picture here, so the gap is the small one the other sections have
+       when their words sit over their phone, not the wide one that parts two columns. */
+    .feature.wide { grid-template-columns: 1fr; gap: clamp(32px, 3.5vw, 44px); text-align: center; }
+    /* Its words always come first, whatever its place in the run of sections. */
+    .feature.wide .words { order: 0; }
+    .feature.wide p { margin-left: auto; margin-right: auto; }
+    .duo {
+      position: relative;
+      width: min(100%, 820px);
+      aspect-ratio: 2062 / 1498;
+      margin: 0 auto;
+    }
+    .duo .screen {
+      position: absolute;
+      left: 3.75%;
+      top: 5.2%;
+      width: 92.5%;
+      height: 89.6%;
+    }
+    .duo .screen img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 6% / 8.5%;
+    }
+    .duo .bezel, .duo .bezel img {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    /*
+      The Duo in 3D: a canvas over the picture, as big as the section is wide so the
+      phone has room to turn. Once the model is drawn (.live) the picture steps aside.
+    */
+    .duo canvas {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 124%;
+      height: 124%;
+      translate: -50% -50%;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .duo.live canvas { opacity: 1; }
+    /* Under the 3D Duo: a two-way switch that folds and opens it. Shown only once the model is there. */
+    .fold {
+      justify-self: center;
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(134, 134, 139, 0.18);
+    }
+    .fold[hidden] { display: none; }
+    .fold button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 20px 9px 16px;
+      border: 0;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      background: transparent;
+      cursor: pointer;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .fold button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+    .fold svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .duo.live picture { visibility: hidden; }
+
+    /*
+      ── What else the app does: a heading, then a grid of cards, each a small
+      drawn scene over a caption ──
+      A card's picture is a scene drawn in code (.art, below).
+    */
+    .inside { padding: clamp(40px, 7vw, 96px) 0; text-align: center; }
+    .inside h2 {
+      font-size: clamp(34px, 5vw, 64px);
+      font-weight: 600;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+    }
+    .inside > p {
+      max-width: 30em;
+      margin: 18px auto 0;
+      font-size: clamp(17px, 1.6vw, 21px);
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    /* The cards sit three to a row in the page's column (two on a middling window, one on a narrow), each a picture over its caption. */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(36px, 5vw, 64px) clamp(16px, 2.6vw, 32px);
+      margin-top: clamp(32px, 5vw, 64px);
+      text-align: left;
+    }
+    /*
+      ── The cards' pictures: small scenes drawn here in the app's own colours and
+      shapes, each playing a short loop, after the voice demo on the app's
+      microphone screen ──
+      A scene is 100 units wide and 111 tall: one unit (1em inside .scene) is a
+      hundredth of the card's width, so a scene scales with its card. Every
+      element's resting style is the moment worth showing; the loops play from
+      there, and with motion turned down the resting moment is what's seen.
+      --canvas, --cardc and --fg are the app's canvas, card and text colours.
+    */
+    .art {
+      /* With no fill, the page is the canvas, and it has the app's canvas colour:
+         the shapes drawn on it are the app's card colour, their insets the canvas's. */
+      --canvas: #F0F0F0;
+      --cardc: #FFFFFF;
+      --fg: 0 0 0;
+      --coral: #F9432D;
+      position: relative;
+      container-type: inline-size;
+      aspect-ratio: 9 / 10;
+      overflow: hidden;
+      border-radius: clamp(20px, 2.6vw, 32px);
+      box-shadow: 0 0 0 1px rgba(134, 134, 139, 0.22);
+      /* No fill of its own: an outline on the page's dotted paper (Prem, 27 Nov 2026). */
+      background: none;
+      color: rgb(var(--fg));
+      font-family: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    @media (prefers-color-scheme: dark) {
+      .art { --canvas: #000000; --cardc: #1B1B1B; --fg: 255 255 255; }
+    }
+    .scene { position: absolute; inset: 0; font-size: 1cqw; }
+    .scene * { position: absolute; }
+    .scene svg { display: block; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+    .scene .txt { position: static; display: block; }
+    .scene .txt * { position: static; }
+
+    /* Steps: a task's circle, and its three steps ticked off one after another. */
+    .s-steps .big { left: 17em; top: 6em; width: 66em; height: 66em; border-radius: 50%; background: var(--cardc); }
+    .s-steps .tk { left: 50%; border-radius: 50%; border: 0.5em solid rgb(var(--fg) / 0.25); }
+    .s-steps .big .tk { top: 6em; width: 5.4em; height: 5.4em; margin-left: -2.7em; }
+    .s-steps .tk .on { inset: -0.5em; border-radius: 50%; background: rgb(var(--fg)); color: var(--cardc); }
+    .s-steps .tk .on svg { inset: 18%; width: 64%; height: 64%; stroke-width: 3.4; }
+    .s-steps .title { left: 8em; right: 8em; top: 24em; text-align: center; }
+    .s-steps .title .txt { font-size: 6.2em; font-weight: 600; line-height: 1.14; letter-spacing: -0.01em; }
+    .s-steps .when { left: 0; right: 0; top: 42.5em; text-align: center; }
+    .s-steps .when .txt { display: inline-block; font-size: 3.5em; font-weight: 500; padding: 0.55em 1.1em; border-radius: 99em; background: var(--canvas); color: rgb(var(--fg) / 0.75); }
+    .s-steps .row { left: 0; right: 0; top: 78em; height: 26em; }
+    .s-steps .step { top: 0; width: 26em; height: 26em; border-radius: 50%; background: var(--cardc); }
+    .s-steps .step:nth-child(1) { left: 7em; } .s-steps .step:nth-child(2) { left: 37em; } .s-steps .step:nth-child(3) { left: 67em; }
+    .s-steps .step .tk { top: 3.2em; width: 3.6em; height: 3.6em; margin-left: -1.8em; border-width: 0.4em; }
+    .s-steps .step .tk .on { inset: -0.4em; }
+    .s-steps .step .name { left: 2.6em; right: 2.6em; top: 9.4em; text-align: center; }
+    .s-steps .step .name .txt { font-size: 2.9em; font-weight: 500; line-height: 1.16; }
+    .s-steps .step:nth-child(1) .on { animation: on1 9s infinite; } .s-steps .step:nth-child(1) .name { opacity: 0.35; animation: dim1 9s infinite; }
+    .s-steps .step:nth-child(2) .on { animation: on2 9s infinite; } .s-steps .step:nth-child(2) .name { opacity: 0.35; animation: dim2 9s infinite; }
+    .s-steps .step:nth-child(3) .on { opacity: 0; animation: on3 9s infinite; } .s-steps .step:nth-child(3) .name { animation: dim3 9s infinite; }
+    .s-steps .big .on { opacity: 0; animation: on4 9s infinite; }
+    @keyframes on1 { 0%, 12% { opacity: 0; transform: scale(0.6) } 16%, 90% { opacity: 1; transform: none } 96%, 100% { opacity: 0; transform: scale(0.6) } }
+    @keyframes dim1 { 0%, 12% { opacity: 1 } 16%, 90% { opacity: 0.35 } 96%, 100% { opacity: 1 } }
+    @keyframes on2 { 0%, 30% { opacity: 0; transform: scale(0.6) } 34%, 90% { opacity: 1; transform: none } 96%, 100% { opacity: 0; transform: scale(0.6) } }
+    @keyframes dim2 { 0%, 30% { opacity: 1 } 34%, 90% { opacity: 0.35 } 96%, 100% { opacity: 1 } }
+    @keyframes on3 { 0%, 48% { opacity: 0; transform: scale(0.6) } 52%, 90% { opacity: 1; transform: none } 96%, 100% { opacity: 0; transform: scale(0.6) } }
+    @keyframes dim3 { 0%, 48% { opacity: 1 } 52%, 90% { opacity: 0.35 } 96%, 100% { opacity: 1 } }
+    @keyframes on4 { 0%, 66% { opacity: 0; transform: scale(0.6) } 70%, 90% { opacity: 1; transform: none } 96%, 100% { opacity: 0; transform: scale(0.6) } }
+
+    /* Notes: a note with two lines, a checklist whose first line gets ticked, and a chart being sketched. */
+    .s-note .sheet { left: 8em; top: 9em; width: 84em; height: 94em; border-radius: 7em; background: var(--cardc); }
+    .s-note .who { left: 6em; top: 6em; width: 6.4em; height: 6.4em; border-radius: 50%; background: rgb(var(--fg) / 0.12); }
+    .s-note .by { left: 15em; top: 5.4em; }
+    .s-note .by .txt { font-size: 3.4em; font-weight: 600; line-height: 1.2; }
+    .s-note .by .txt + .txt { font-size: 2.8em; font-weight: 500; color: rgb(var(--fg) / 0.5); }
+    .s-note .said2 { left: 6em; right: 5em; top: 18em; }
+    .s-note .said2 .txt { font-size: 4.3em; font-weight: 500; line-height: 1.3; }
+    .s-note .item { left: 6em; right: 5em; height: 6em; }
+    .s-note .item.a { top: 31.5em; } .s-note .item.b { top: 38.5em; }
+    .s-note .item .box { left: 0; top: 0.7em; width: 4.6em; height: 4.6em; border-radius: 50%; border: 0.45em solid rgb(var(--fg) / 0.3); }
+    .s-note .item .box .on { inset: -0.45em; border-radius: 50%; background: rgb(var(--fg)); color: var(--cardc); animation: on1 9s infinite; }
+    .s-note .item.b .box .on { display: none; }
+    .s-note .item .box .on svg { inset: 18%; width: 64%; height: 64%; stroke-width: 3.4; }
+    .s-note .item .label { left: 6.6em; top: 0; }
+    .s-note .item .label .txt { font-size: 4.3em; font-weight: 500; line-height: 1.4; white-space: nowrap; }
+    .s-note .item.a .label { opacity: 0.4; animation: dim1 9s infinite; }
+    .s-note .pad { left: 6em; top: 48em; width: 72em; height: 39em; border-radius: 5em; background: var(--canvas); color: rgb(var(--fg)); }
+    .s-note .pad svg { inset: 0; width: 100%; height: 100%; stroke-width: 1.5; }
+    .s-note .pad path { stroke-dasharray: 1; }
+    .s-note .pad .wash { fill: #D9F53B; stroke: none; animation: wash 9s infinite; }
+    .s-note .pad .ink { stroke: #111111; }
+    .s-note .pad .d1 { animation: draw1 9s infinite; } .s-note .pad .d2 { animation: draw2 9s infinite; } .s-note .pad .d3 { animation: draw3 9s infinite; }
+    @keyframes wash { 0%, 42% { opacity: 0 } 48%, 90% { opacity: 1 } 96%, 100% { opacity: 0 } }
+    @keyframes draw1 { 0%, 26% { stroke-dashoffset: 1 } 42%, 90% { stroke-dashoffset: 0 } 96%, 100% { stroke-dashoffset: 1 } }
+    @keyframes draw2 { 0%, 48% { stroke-dashoffset: 1 } 60%, 90% { stroke-dashoffset: 0 } 96%, 100% { stroke-dashoffset: 1 } }
+    @keyframes draw3 { 0%, 60% { stroke-dashoffset: 1 } 72%, 90% { stroke-dashoffset: 0 } 96%, 100% { stroke-dashoffset: 1 } }
+
+    /* Attachments: a photo, a link and a drawing arrive one by one from the paperclip. */
+    .s-attach .tile { border-radius: 6em; background: var(--cardc); overflow: hidden; }
+    .s-attach .photo { left: 8em; top: 8em; width: 40em; height: 38em; animation: pop1 9s infinite; }
+    .s-attach .link { left: 52em; top: 8em; width: 40em; height: 38em; animation: pop2 9s infinite; }
+    .s-attach .sketch { left: 8em; top: 50em; width: 84em; height: 32em; animation: pop3 9s infinite; }
+    .s-attach .photo svg, .s-attach .sketch svg { inset: 0; width: 100%; height: 100%; }
+    .s-attach .photo svg { stroke: none; }
+    .s-attach .sketch svg { stroke-width: 2.6; }
+    .s-attach .sketch path { stroke-dasharray: 1; animation: draw2 9s infinite; }
+    .s-attach .x { right: 2.4em; top: 2.4em; width: 6em; height: 6em; border-radius: 50%; background: var(--cardc); box-shadow: 0 0 0 0.3em rgb(var(--fg) / 0.06); }
+    .s-attach .x svg { inset: 30%; width: 40%; height: 40%; stroke-width: 3.6; }
+    .s-attach .globe { left: 5em; top: 5em; width: 11em; height: 11em; border-radius: 50%; background: var(--canvas); color: rgb(var(--fg) / 0.6); }
+    .s-attach .globe svg { inset: 22%; width: 56%; height: 56%; stroke-width: 2; }
+    .s-attach .info { left: 5em; right: 4em; top: 20em; }
+    .s-attach .info .txt { font-size: 3.4em; font-weight: 600; line-height: 1.2; }
+    .s-attach .info .txt + .txt { margin-top: 0.3em; font-size: 2.8em; font-weight: 500; color: rgb(var(--fg) / 0.5); }
+    .s-attach .clip { left: 8em; top: 88em; width: 15em; height: 15em; border-radius: 50%; background: var(--cardc); box-shadow: 0 0.6em 2.4em rgb(0 0 0 / 0.10); animation: press 9s infinite; }
+    .s-attach .clip svg { inset: 28%; width: 44%; height: 44%; stroke-width: 2.2; }
+    @keyframes pop1 { 0%, 8% { opacity: 0; transform: translateY(6em) scale(0.7) } 15%, 90% { opacity: 1; transform: none } 96%, 100% { opacity: 0; transform: translateY(6em) scale(0.7) } }
+    @keyframes pop2 { 0%, 22% { opacity: 0; transform: translateY(6em) scale(0.7) } 29%, 90% { opacity: 1; transform: none } 96%, 100% { opacity: 0; transform: translateY(6em) scale(0.7) } }
+    @keyframes pop3 { 0%, 36% { opacity: 0; transform: translateY(6em) scale(0.7) } 43%, 90% { opacity: 1; transform: none } 96%, 100% { opacity: 0; transform: translateY(6em) scale(0.7) } }
+    @keyframes press { 0%, 4% { transform: none } 7% { transform: scale(0.88) } 11%, 18% { transform: none } 21% { transform: scale(0.88) } 25%, 32% { transform: none } 35% { transform: scale(0.88) } 39%, 100% { transform: none } }
+
+    /*
+      Voice: the app's own demo. A beat, then the + is held: it swells to one and a
+      half times, its plus becomes a waveform, two soft rings open behind it and
+      breathe with the voice, and the words heard appear in a pill above. Released,
+      it all settles, and the next phrase takes its turn (three in twelve seconds).
+    */
+    .s-voice .said { left: 0; right: 0; top: 24em; height: 9em; }
+    .s-voice .phrase { left: 50%; top: 0; transform: translateX(-50%); display: flex; align-items: center; gap: 1.6em; padding: 2.2em 3.2em; border-radius: 99em; background: var(--cardc); box-shadow: 0 0.6em 2.4em rgb(0 0 0 / 0.08); white-space: nowrap; opacity: 0; }
+    .s-voice .phrase svg { position: static; width: 3.6em; height: 3.6em; stroke-width: 2.6; color: rgb(var(--fg) / 0.5); }
+    .s-voice .phrase .txt { font-size: 3.5em; font-weight: 500; line-height: 1; color: rgb(var(--fg) / 0.75); }
+    .s-voice .phrase.p1 { opacity: 1; animation: say1 12s infinite; } .s-voice .phrase.p2 { animation: say2 12s infinite; } .s-voice .phrase.p3 { animation: say3 12s infinite; }
+    .s-voice .fab { left: 39em; top: 59em; width: 22em; height: 22em; }
+    .s-voice .ring { inset: 0; border-radius: 50%; }
+    .s-voice .ring i { inset: 0; border-radius: 50%; background: rgb(var(--fg) / 0.05); box-shadow: inset 0 0 0 0.25em rgb(var(--fg) / 0.07); }
+    .s-voice .ring.out { opacity: 0.5; animation: ring 4s infinite; } .s-voice .ring.out i { transform: scale(2.7); animation: breathe-out 0.83s ease-in-out infinite alternate; }
+    .s-voice .ring.in { opacity: 0.7; animation: ring 4s infinite; } .s-voice .ring.in i { transform: scale(1.95); animation: breathe-in 0.57s ease-in-out infinite alternate; }
+    .s-voice .btn { inset: 0; border-radius: 50%; background: rgb(var(--fg)); color: var(--canvas); transform: scale(1.5); animation: hold 4s infinite; }
+    .s-voice .btn svg { inset: 27%; width: 46%; height: 46%; stroke-width: 2.8; }
+    .s-voice .btn .plus { opacity: 0; animation: plus 4s infinite; } .s-voice .btn .wave { animation: wave 4s infinite; }
+    @keyframes hold { 0%, 12.5% { transform: scale(1) } 25%, 87.5% { transform: scale(1.5) } 95%, 100% { transform: scale(1) } }
+    @keyframes plus { 0%, 12.5% { opacity: 1 } 20%, 87.5% { opacity: 0 } 95%, 100% { opacity: 1 } }
+    @keyframes wave { 0%, 12.5% { opacity: 0 } 20%, 87.5% { opacity: 1 } 95%, 100% { opacity: 0 } }
+    @keyframes ring { 0%, 12.5% { transform: scale(0); opacity: 0 } 28%, 85% { transform: scale(1) } 95%, 100% { transform: scale(0); opacity: 0 } }
+    @keyframes breathe-out { 0% { transform: scale(2.4) } 100% { transform: scale(3.05) } }
+    @keyframes breathe-in { 0% { transform: scale(1.78) } 100% { transform: scale(2.18) } }
+    @keyframes say1 { 0% { opacity: 0; transform: translate(-50%, 2em) } 8.3% { opacity: 0; transform: translate(-50%, 2em) } 11.2%, 27.5% { opacity: 1; transform: translate(-50%, 0) } 30.0%, 100% { opacity: 0; transform: translate(-50%, 2em) } }
+    @keyframes say2 { 0% { opacity: 0; transform: translate(-50%, 2em) } 41.7% { opacity: 0; transform: translate(-50%, 2em) } 44.6%, 60.8% { opacity: 1; transform: translate(-50%, 0) } 63.3%, 100% { opacity: 0; transform: translate(-50%, 2em) } }
+    @keyframes say3 { 0% { opacity: 0; transform: translate(-50%, 2em) } 75.0% { opacity: 0; transform: translate(-50%, 2em) } 77.9%, 94.2% { opacity: 1; transform: translate(-50%, 0) } 96.7%, 100% { opacity: 0; transform: translate(-50%, 2em) } }
+
+    /* Repeats: the date sheet, with Repeat stepping through its choices; Daily and Weekly ring the day it would come back. */
+    .s-repeat .sheet { left: 6em; top: 7em; width: 88em; height: 98em; border-radius: 7em; background: var(--cardc); }
+    .s-repeat .month { left: 6em; top: 5.4em; }
+    .s-repeat .month .txt { font-size: 4.3em; font-weight: 600; line-height: 1.2; }
+    .s-repeat .month .txt b { font-weight: inherit; color: var(--coral); }
+    .s-repeat .cell { width: 11em; height: 9.4em; display: grid; place-items: center; }
+    .s-repeat .cell .txt { font-size: 4.1em; font-weight: 500; line-height: 1; }
+    .s-repeat .cell.wd .txt { font-size: 2.3em; font-weight: 600; color: rgb(var(--fg) / 0.5); }
+    .s-repeat .cell.sel { color: #FFFFFF; }
+    .s-repeat .cell.sel::before, .s-repeat .cell.next::before { content: ''; position: absolute; left: 50%; top: 50%; width: 8.4em; height: 8.4em; margin: -4.2em 0 0 -4.2em; border-radius: 50%; }
+    .s-repeat .cell.sel::before { background: var(--coral); }
+    .s-repeat .cell.sel .txt, .s-repeat .cell.next .txt { position: relative; }
+    .s-repeat .cell.next::before { box-shadow: inset 0 0 0 0.5em var(--coral); opacity: 0; }
+    .s-repeat .cell.next.day::before { animation: opt1 10s infinite; }
+    .s-repeat .cell.next.week::before { opacity: 0.7; animation: opt2 10s infinite; }
+    .s-repeat .split { left: 6em; right: 6em; top: 71em; height: 0.25em; background: rgb(var(--fg) / 0.08); }
+    .s-repeat .pick { left: 6em; right: 6em; height: 9em; }
+    .s-repeat .pick.time { top: 74em; } .s-repeat .pick.again { top: 85.5em; }
+    .s-repeat .pick .ico { left: 0; top: 2.2em; width: 4.6em; height: 4.6em; }
+    .s-repeat .pick .ico svg { inset: 0; width: 100%; height: 100%; stroke-width: 2.2; }
+    .s-repeat .pick.again .ico { animation: turn 10s infinite; }
+    .s-repeat .pick .what { left: 7em; top: 2em; }
+    .s-repeat .pick .what .txt { font-size: 4em; font-weight: 500; line-height: 1.25; }
+    .s-repeat .pick .value { right: 0; top: 0.9em; width: 27em; height: 7.2em; border-radius: 99em; background: var(--canvas); overflow: hidden; }
+    .s-repeat .pick .value .opt { inset: 0; display: grid; place-items: center; opacity: 0; }
+    .s-repeat .pick .value .txt { font-size: 3.6em; font-weight: 500; line-height: 1; }
+    .s-repeat .opt.o1 { animation: opt1 10s infinite; } .s-repeat .opt.o2 { opacity: 1; animation: opt2 10s infinite; }
+    .s-repeat .opt.o3 { animation: opt3 10s infinite; } .s-repeat .opt.o4 { animation: opt4 10s infinite; }
+    @keyframes opt1 { 0% { opacity: 0; transform: translateY(1.6em) } 3%, 22% { opacity: 1; transform: none } 25%, 100% { opacity: 0; transform: translateY(-1.6em) } }
+    @keyframes opt2 { 0%, 25% { opacity: 0; transform: translateY(1.6em) } 28%, 47% { opacity: 1; transform: none } 50%, 100% { opacity: 0; transform: translateY(-1.6em) } }
+    @keyframes opt3 { 0%, 50% { opacity: 0; transform: translateY(1.6em) } 53%, 72% { opacity: 1; transform: none } 75%, 100% { opacity: 0; transform: translateY(-1.6em) } }
+    @keyframes opt4 { 0%, 75% { opacity: 0; transform: translateY(1.6em) } 78%, 97% { opacity: 1; transform: none } 100% { opacity: 0; transform: translateY(-1.6em) } }
+    @keyframes turn { 0% { transform: rotate(0deg) } 3%, 25% { transform: rotate(180deg) } 28%, 50% { transform: rotate(360deg) } 53%, 75% { transform: rotate(540deg) } 78%, 100% { transform: rotate(720deg) } }
+
+    /* Lock Screen: the blocking banner over a dark wallpaper, its timer counting down (the script below moves it). Dark in light and dark alike. */
+    /* The Lock Screen card: outline only like the others, so its clock and the
+       activity under it take the page's colours, not a wallpaper's. */
+    .art.lock { color: rgb(var(--fg)); }
+    .s-lock .clock { left: 0; right: 0; top: 9em; text-align: center; }
+    .s-lock .clock .txt { font-size: 4em; font-weight: 600; line-height: 1.2; color: rgb(var(--fg) / 0.7); }
+    .s-lock .clock .txt + .txt { font-size: 24em; font-weight: 600; line-height: 1; letter-spacing: -0.02em; color: rgb(var(--fg) / 0.92); }
+    .s-lock .live { left: 5em; top: 52em; width: 90em; height: 34em; border-radius: 8em; background: var(--cardc); box-shadow: inset 0 0 0 0.25em rgb(var(--fg) / 0.08); }
+    .s-lock .name { left: 6em; top: 5em; }
+    .s-lock .name .txt { font-size: 4.3em; font-weight: 800; line-height: 1; letter-spacing: 0.04em; transform: scaleX(1.22); transform-origin: left; }
+    .s-lock .state { left: 6em; top: 11.2em; display: flex; align-items: center; gap: 1.2em; color: rgb(var(--fg) / 0.5); }
+    .s-lock .state svg { position: static; width: 3.4em; height: 3.4em; stroke-width: 2.4; }
+    .s-lock .state .txt { font-size: 3.5em; font-weight: 500; line-height: 1; }
+    .s-lock .stop { left: 6em; top: 20.5em; width: 9.6em; height: 9.6em; border-radius: 50%; background: rgb(249 67 45 / 0.30); }
+    .s-lock .stop::after { content: ''; position: absolute; inset: 31%; border-radius: 22%; background: var(--coral); }
+    .s-lock .stop::before { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 0.3em rgb(249 67 45 / 0.5); opacity: 0; animation: beat 2s ease-out infinite; }
+    .s-lock .left { left: 18.6em; top: 20.4em; }
+    .s-lock .left .txt { font-size: 9em; font-weight: 600; line-height: 1.08; font-variant-numeric: tabular-nums; }
+    .s-lock .task { right: 4em; top: 3.5em; width: 27em; height: 27em; border-radius: 50%; box-shadow: inset 0 0 0 0.25em rgb(var(--fg) / 0.13); }
+    .s-lock .task i { left: 50%; top: 3.4em; width: 4.4em; height: 4.4em; margin-left: -2.2em; border-radius: 50%; box-shadow: inset 0 0 0 0.4em rgb(var(--fg) / 0.3); }
+    .s-lock .task .name2 { left: 2.6em; right: 2.6em; top: 10.5em; text-align: center; }
+    .s-lock .task .txt { font-size: 3.3em; font-weight: 500; line-height: 1.2; color: rgb(var(--fg) / 0.6); }
+    .s-lock .key { top: 92em; width: 12em; height: 12em; border-radius: 50%; background: rgb(var(--fg) / 0.10); }
+    .s-lock .key.a { left: 12em; } .s-lock .key.b { right: 12em; }
+    .s-lock .key svg { inset: 28%; width: 44%; height: 44%; stroke-width: 2; }
+    @keyframes beat { 0% { opacity: 0.9; transform: scale(1) } 100% { opacity: 0; transform: scale(1.7) } }
+
+    .card p {
+      margin: 20px 8px 0;
+      font-size: clamp(13.6px, 1.4vw, 17.6px);
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--grey);
+    }
+    .card p b { font-weight: inherit; color: var(--text); }
+
+    .last {
+      padding: clamp(48px, 8vw, 110px) 0 clamp(56px, 9vw, 120px);
+      text-align: center;
+    }
+    .last p { margin-left: auto; margin-right: auto; }
+    .last .badge { margin: 36px auto 0; }
+    .last .badge img { height: clamp(48px, 5vw, 64px); }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 clamp(24px, 6vw, 64px) 40px;
+      font-size: 14px;
+      line-height: 1.2;
+    }
+    .footer a, .footer button { transition: opacity 0.2s ease; }
+    .footer a:hover, .footer button:hover { opacity: 0.6; }
+    .footer button {
+      font: inherit; color: var(--grey); background: none; border: 0; padding: 0; cursor: pointer;
+    }
+
+    /* ── The foot of the page: the app's icon on the left and where else to find
+       DOTHING on the right, on the page's own colour ── */
+    .base { color: var(--text); }
+    /* A very light line between that row and the links under it, as wide as both. */
+    .rule {
+      max-width: 1120px;
+      height: 1px;
+      margin: 24px auto;
+      padding: 0 clamp(24px, 6vw, 64px);
+      background: rgba(134, 134, 139, 0.2);
+      background-clip: content-box;
+    }
+    .base .in {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 clamp(24px, 6vw, 64px);
+    }
+    .base .social { display: flex; gap: clamp(20px, 3vw, 36px); }
+    .base a { display: block; transition: opacity 0.2s ease; }
+    .base a:hover { opacity: 0.6; }
+    .base svg { display: block; width: 28px; height: 28px; }
+    .base .icon { display: block; width: 48px; height: 48px; }
+
+    /* ── The cookie choice: a small rounded card in the lower left corner, a line over two equal buttons, asked before anything is counted ── */
+    .consent {
+      --card: #FFFFFF;
+      --quiet: #F0F0F0;
+      position: fixed;
+      left: max(16px, env(safe-area-inset-left));
+      bottom: max(16px, env(safe-area-inset-bottom));
+      z-index: 10;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px 8px;
+      width: min(400px, calc(100vw - 32px));
+      padding: 20px 16px 16px;
+      border-radius: 28px;
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 0 0 1px rgba(134, 134, 139, 0.18), 0 12px 40px rgba(0, 0, 0, 0.16);
+    }
+    .consent[hidden] { display: none; }
+    .consent p {
+      grid-column: 1 / -1;
+      margin: 0 6px;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+    .consent p a { text-decoration: underline; text-underline-offset: 3px; }
+    .consent button {
+      padding: 13px 20px;
+      border: 0;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--quiet);
+      transition: opacity 0.2s ease;
+    }
+    .consent button:hover { opacity: 0.75; }
+    .consent .yes { background: var(--text); color: var(--card); }
+    @media (prefers-color-scheme: dark) {
+      .consent { --card: #1C1C1E; --quiet: #3A3A3C; }
+    }
+
+    /* Narrow: the words over their screen, one under another. */
+    @media (max-width: 919px) {
+      .cards { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 699px) {
+      .feature { grid-template-columns: 1fr; text-align: center; }
+      .cards { grid-template-columns: 1fr; }
+      .feature:nth-child(even) .words { order: 0; }
+      .feature p { margin-left: auto; margin-right: auto; }
+      .phone { width: min(78%, 300px); }
     }
 
     /* ── Arrival ── */
-    .copy > *, .footer {
-      animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-    }
-    .copy .badge { animation-delay: 0.08s; }
-    .copy .note  { animation-delay: 0.12s; }
-    .footer      { animation-delay: 0.25s; }
-    .hand        { animation: lift 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards; }
+    .line { animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+    .line.two { animation-delay: 0.06s; }
 
     @keyframes rise {
-      from { opacity: 0; transform: translateY(12px); }
-      to   { opacity: 1; transform: none; }
-    }
-    @keyframes lift {
-      from { opacity: 0; transform: translateY(6%); }
-      to   { opacity: 1; transform: none; }
+      from { opacity: 0; translate: 0 12px; }
+      to   { translate: none; }
     }
 
+    /* Each part rises as it's scrolled to (set from the script below). */
+    .wait { opacity: 0; transform: translateY(24px); }
+    .feature, .inside, .last { transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
+
     @media (prefers-reduced-motion: reduce) {
+      .wait { opacity: 1; transform: none; }
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
 
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-5E3XPWFTD4"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-5E3XPWFTD4');
-  </script>
 </head>
 <body>
 
-  <main class="page">
-    <div class="stage">
+  <!-- The bar at the top: the app's icon and name, where to go on the page, and the App Store. -->
+  <header class="bar">
+    <a class="name" href="#hero"><picture><source type="image/avif" srcset="logo.avif" /><img src="logo.png" alt="" width="144" height="144" /></picture>DOTHING</a>
+    <a class="go" href="https://apps.apple.com/app/dothing-tasks-done/id6761752907" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" /></svg>Download</a>
+  </header>
 
-      <div class="copy">
-        <h1>
-          <span class="less">Less managing.</span>
-          <span class="more">More<br>doing.</span>
-        </h1>
+  <main class="hero" id="hero">
 
-        <a class="badge"
-           href="https://apps.apple.com/app/dothing-tasks-done/id6761752907"
-           target="_blank"
-           rel="noopener"
-           aria-label="Download DOTHING on the App Store">
-          <picture>
-            <source srcset="badge-light.svg" media="(prefers-color-scheme: dark)" />
-            <img src="badge-dark.svg" alt="Download on the App Store" width="288" height="96" />
-          </picture>
-        </a>
+    <h1 class="headline">
+      <span class="line one"><span class="run">Less managing</span></span>
+      <span class="line two"><span class="run">More doing</span></span>
+    </h1>
 
-        <p class="note">Free on iPhone · iOS 26 or later</p>
+    <p class="about"><span>The to-do app that doesn’t give you more to do.</span> <span>No clutter. No busywork. Just doing.</span></p>
+
+    <div class="get">
+      <a class="badge"
+         href="https://apps.apple.com/app/dothing-tasks-done/id6761752907"
+         target="_blank"
+         rel="noopener"
+         aria-label="Download DOTHING on the App Store">
+        <picture>
+          <source srcset="badge-light.svg" media="(prefers-color-scheme: dark)" />
+          <img src="badge-dark.svg" alt="Download on the App Store" width="288" height="96" />
+        </picture>
+      </a>
+      <!-- For someone reading on a computer: the same App Store link, to point an iPhone at. -->
+      <div class="scan">
+        <svg viewBox="0 0 37 37" aria-hidden="true"><rect width="37" height="37" rx="3" fill="#FFFFFF" /><path fill="#000000" d="M2 2h7v1h-7zM10 2h1v1h-1zM19 2h2v1h-2zM23 2h2v1h-2zM28 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM12 3h3v1h-3zM18 3h2v1h-2zM21 3h1v1h-1zM24 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h2v1h-2zM13 4h1v1h-1zM22 4h2v1h-2zM25 4h1v1h-1zM28 4h1v1h-1zM30 4h3v1h-3zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM11 5h3v1h-3zM17 5h1v1h-1zM19 5h3v1h-3zM23 5h4v1h-4zM28 5h1v1h-1zM30 5h3v1h-3zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h2v1h-2zM16 6h2v1h-2zM21 6h3v1h-3zM28 6h1v1h-1zM30 6h3v1h-3zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM13 7h2v1h-2zM16 7h1v1h-1zM19 7h1v1h-1zM22 7h1v1h-1zM24 7h3v1h-3zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h7v1h-7zM11 9h2v1h-2zM15 9h2v1h-2zM21 9h2v1h-2zM24 9h2v1h-2zM2 10h1v1h-1zM5 10h6v1h-6zM12 10h1v1h-1zM16 10h6v1h-6zM25 10h3v1h-3zM30 10h1v1h-1zM32 10h3v1h-3zM2 11h2v1h-2zM6 11h2v1h-2zM10 11h3v1h-3zM16 11h2v1h-2zM20 11h2v1h-2zM23 11h1v1h-1zM25 11h2v1h-2zM30 11h3v1h-3zM2 12h2v1h-2zM5 12h2v1h-2zM8 12h1v1h-1zM12 12h3v1h-3zM16 12h2v1h-2zM19 12h1v1h-1zM24 12h2v1h-2zM30 12h5v1h-5zM5 13h1v1h-1zM9 13h1v1h-1zM16 13h1v1h-1zM19 13h1v1h-1zM21 13h1v1h-1zM26 13h4v1h-4zM32 13h1v1h-1zM34 13h1v1h-1zM4 14h6v1h-6zM13 14h6v1h-6zM20 14h2v1h-2zM25 14h2v1h-2zM28 14h2v1h-2zM4 15h2v1h-2zM7 15h1v1h-1zM9 15h2v1h-2zM18 15h2v1h-2zM22 15h1v1h-1zM25 15h1v1h-1zM29 15h1v1h-1zM31 15h2v1h-2zM2 16h2v1h-2zM6 16h1v1h-1zM8 16h3v1h-3zM14 16h1v1h-1zM18 16h2v1h-2zM21 16h1v1h-1zM23 16h2v1h-2zM28 16h1v1h-1zM31 16h1v1h-1zM2 17h1v1h-1zM5 17h2v1h-2zM10 17h1v1h-1zM14 17h1v1h-1zM17 17h1v1h-1zM21 17h1v1h-1zM24 17h2v1h-2zM27 17h1v1h-1zM30 17h1v1h-1zM32 17h1v1h-1zM34 17h1v1h-1zM2 18h1v1h-1zM5 18h2v1h-2zM8 18h1v1h-1zM12 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM27 18h5v1h-5zM2 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM16 19h2v1h-2zM19 19h5v1h-5zM28 19h1v1h-1zM30 19h1v1h-1zM32 19h1v1h-1zM34 19h1v1h-1zM3 20h3v1h-3zM7 20h4v1h-4zM12 20h1v1h-1zM14 20h1v1h-1zM17 20h1v1h-1zM20 20h10v1h-10zM31 20h2v1h-2zM34 20h1v1h-1zM4 21h1v1h-1zM13 21h1v1h-1zM15 21h4v1h-4zM20 21h1v1h-1zM24 21h1v1h-1zM26 21h1v1h-1zM30 21h3v1h-3zM34 21h1v1h-1zM2 22h1v1h-1zM4 22h2v1h-2zM7 22h3v1h-3zM11 22h2v1h-2zM14 22h1v1h-1zM16 22h1v1h-1zM18 22h3v1h-3zM22 22h1v1h-1zM26 22h2v1h-2zM31 22h1v1h-1zM33 22h2v1h-2zM2 23h2v1h-2zM7 23h1v1h-1zM9 23h1v1h-1zM12 23h4v1h-4zM18 23h1v1h-1zM21 23h2v1h-2zM24 23h2v1h-2zM29 23h3v1h-3zM2 24h1v1h-1zM4 24h1v1h-1zM6 24h3v1h-3zM10 24h1v1h-1zM12 24h1v1h-1zM17 24h4v1h-4zM23 24h1v1h-1zM25 24h2v1h-2zM28 24h1v1h-1zM32 24h3v1h-3zM2 25h1v1h-1zM5 25h2v1h-2zM11 25h1v1h-1zM13 25h2v1h-2zM16 25h2v1h-2zM19 25h1v1h-1zM21 25h2v1h-2zM24 25h2v1h-2zM27 25h1v1h-1zM30 25h1v1h-1zM32 25h1v1h-1zM34 25h1v1h-1zM2 26h2v1h-2zM5 26h1v1h-1zM8 26h1v1h-1zM11 26h2v1h-2zM14 26h1v1h-1zM17 26h2v1h-2zM21 26h2v1h-2zM25 26h6v1h-6zM33 26h1v1h-1zM10 27h4v1h-4zM15 27h1v1h-1zM17 27h1v1h-1zM19 27h1v1h-1zM22 27h1v1h-1zM25 27h2v1h-2zM30 27h1v1h-1zM32 27h2v1h-2zM2 28h7v1h-7zM10 28h2v1h-2zM13 28h1v1h-1zM17 28h2v1h-2zM20 28h4v1h-4zM25 28h2v1h-2zM28 28h1v1h-1zM30 28h1v1h-1zM32 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM13 29h1v1h-1zM15 29h2v1h-2zM18 29h1v1h-1zM24 29h3v1h-3zM30 29h3v1h-3zM34 29h1v1h-1zM2 30h1v1h-1zM4 30h3v1h-3zM8 30h1v1h-1zM10 30h1v1h-1zM14 30h5v1h-5zM20 30h1v1h-1zM25 30h6v1h-6zM2 31h1v1h-1zM4 31h3v1h-3zM8 31h1v1h-1zM10 31h1v1h-1zM15 31h1v1h-1zM17 31h3v1h-3zM21 31h1v1h-1zM23 31h1v1h-1zM25 31h3v1h-3zM29 31h1v1h-1zM32 31h3v1h-3zM2 32h1v1h-1zM4 32h3v1h-3zM8 32h1v1h-1zM11 32h1v1h-1zM17 32h7v1h-7zM25 32h2v1h-2zM29 32h6v1h-6zM2 33h1v1h-1zM8 33h1v1h-1zM11 33h2v1h-2zM14 33h1v1h-1zM20 33h1v1h-1zM29 33h6v1h-6zM2 34h7v1h-7zM10 34h1v1h-1zM13 34h2v1h-2zM17 34h1v1h-1zM19 34h1v1h-1zM21 34h1v1h-1zM25 34h2v1h-2zM29 34h2v1h-2z" /></svg>
+        <p>On a computer? Scan to get it on your iPhone.</p>
       </div>
-
-      <!-- The phone's screen follows light and dark, like the page. -->
-      <picture class="hand">
-        <source type="image/avif" media="(prefers-color-scheme: dark)"
-                srcset="hand-dark-1000.avif 1000w, hand-dark-1700.avif 1700w"
-                sizes="(max-aspect-ratio: 1/1) 108vw, (max-width: 699px) 108vw, 49vw" />
-        <source media="(prefers-color-scheme: dark)" srcset="hand-dark.png" />
-        <source type="image/avif"
-                srcset="hand-light-1000.avif 1000w, hand-light-1700.avif 1700w"
-                sizes="(max-aspect-ratio: 1/1) 108vw, (max-width: 699px) 108vw, 49vw" />
-        <img src="hand-light.png"
-             alt="DOTHING on an iPhone, showing today's tasks"
-             width="1914" height="2297"
-             fetchpriority="high" />
-      </picture>
-
-      <footer class="footer">
-        <a href="https://premgurusamy.github.io/dothing/" target="_blank" rel="noopener">Terms &amp; Privacy</a>
-        <a href="mailto:herepremg@gmail.com">Get Support</a>
-      </footer>
-
     </div>
+
+    <div class="trio">
+      <div class="phone main">
+        <picture class="screen">
+          <source type="image/avif" media="(prefers-color-scheme: dark)" srcset="shots/home-dark.avif" />
+          <source media="(prefers-color-scheme: dark)" srcset="shots/home-dark.jpg" />
+          <source type="image/avif" srcset="shots/home-light.avif" />
+          <img src="shots/home-light.jpg" alt="DOTHING’s Home: four tasks for today" width="780" height="1695" />
+        </picture>
+        <picture class="bezel">
+          <source type="image/avif" srcset="shots/bezel.avif" />
+          <img src="shots/bezel.png" alt="" width="980" height="2000" />
+        </picture>
+        <canvas aria-hidden="true"></canvas>
+      </div>
+    </div>
+
   </main>
+
+  <div class="features" id="features">
+    <section class="feature">
+      <div class="words">
+        <h2 class="oneline">Add a task</h2>
+        <p>Type a task, or hold + and say it. Two lists, Today and Upcoming. That’s the whole structure.</p>
+      </div>
+      <div class="phone">
+        <picture class="screen">
+          <source type="image/avif" media="(prefers-color-scheme: dark)" srcset="shots/home-dark.avif" />
+          <source media="(prefers-color-scheme: dark)" srcset="shots/home-dark.jpg" />
+          <source type="image/avif" srcset="shots/home-light.avif" />
+          <img src="shots/home-light.jpg" alt="DOTHING’s Home: four tasks for today" width="780" height="1695" loading="lazy" />
+        </picture>
+        <video class="screen" data-clips="add" aria-label="Adding a task: Call Mom, 8 PM, every day" muted playsinline preload="none" disablepictureinpicture></video>
+        <canvas aria-hidden="true"></canvas>
+        <picture class="bezel">
+          <source type="image/avif" srcset="shots/bezel.avif" />
+          <img src="shots/bezel.png" alt="" width="980" height="2000" loading="lazy" />
+        </picture>
+      </div>
+    </section>
+    <section class="feature">
+      <div class="words">
+        <h2>Block apps</h2>
+        <p>Hold to block distracting apps while you work on a task. The timer stays in the Dynamic Island and on the Lock Screen.</p>
+      </div>
+      <div class="phone">
+        <picture class="screen">
+          <source type="image/avif" media="(prefers-color-scheme: dark)" srcset="shots/focus-dark.avif" />
+          <source media="(prefers-color-scheme: dark)" srcset="shots/focus-dark.jpg" />
+          <source type="image/avif" srcset="shots/focus-light.avif" />
+          <img src="shots/focus-light.jpg" alt="A task with 45 apps blocked and a timer running" width="780" height="1695" loading="lazy" />
+        </picture>
+        <video class="screen" data-clips="block" aria-label="Holding to block apps, then the timer in the Dynamic Island and on the Lock Screen" muted playsinline preload="none" disablepictureinpicture></video>
+        <canvas aria-hidden="true"></canvas>
+        <picture class="bezel">
+          <source type="image/avif" srcset="shots/bezel.avif" />
+          <img src="shots/bezel.png" alt="" width="980" height="2000" loading="lazy" />
+        </picture>
+      </div>
+    </section>
+    <section class="feature">
+      <div class="words">
+        <h2>See your focus</h2>
+        <p>Your focused hours by day and by week, beside your Screen Time, and the tasks that got the most of them.</p>
+      </div>
+      <div class="phone">
+        <picture class="screen">
+          <source type="image/avif" media="(prefers-color-scheme: dark)" srcset="shots/insights-dark.avif" />
+          <source media="(prefers-color-scheme: dark)" srcset="shots/insights-dark.jpg" />
+          <source type="image/avif" srcset="shots/insights-light.avif" />
+          <img src="shots/insights-light.jpg" alt="Insights: focused hours today and the top focused tasks" width="780" height="1695" loading="lazy" />
+        </picture>
+        <video class="screen" data-clips="insights" aria-label="Insights: scrolling the focused hours, then switching from Day to Week" muted playsinline preload="none" disablepictureinpicture></video>
+        <canvas aria-hidden="true"></canvas>
+        <picture class="bezel">
+          <source type="image/avif" srcset="shots/bezel.avif" />
+          <img src="shots/bezel.png" alt="" width="980" height="2000" loading="lazy" />
+        </picture>
+      </div>
+    </section>
+    <section class="feature">
+      <div class="words">
+        <h2>Share a task</h2>
+        <p>Share with family or coworkers. Everyone sees the same steps and notes. Hold two iPhones together to hand a task over.</p>
+      </div>
+      <div class="phone">
+        <picture class="screen">
+          <source type="image/avif" media="(prefers-color-scheme: dark)" srcset="shots/people-dark.avif" />
+          <source media="(prefers-color-scheme: dark)" srcset="shots/people-dark.jpg" />
+          <source type="image/avif" srcset="shots/people-light.avif" />
+          <img src="shots/people-light.jpg" alt="A task shared with four people" width="780" height="1695" loading="lazy" />
+        </picture>
+        <video class="screen" data-clips="share" aria-label="Sharing a task: the people on it, then the share sheet" muted playsinline preload="none" disablepictureinpicture></video>
+        <canvas aria-hidden="true"></canvas>
+        <picture class="bezel">
+          <source type="image/avif" srcset="shots/bezel.avif" />
+          <img src="shots/bezel.png" alt="" width="980" height="2000" loading="lazy" />
+        </picture>
+      </div>
+    </section>
+    <section class="feature">
+      <div class="words">
+        <h2>Join in a tap</h2>
+        <p>Open the invitation and tap Join. The task arrives with its steps, notes and people.</p>
+      </div>
+      <div class="phone">
+        <picture class="screen">
+          <source media="(prefers-color-scheme: dark)" srcset="shots/invite-dark.jpg" />
+          <img src="shots/invite-light.jpg" alt="An invitation to a shared task, with a Join button" width="780" height="1696" loading="lazy" />
+        </picture>
+        <video class="screen" data-clips="receive" aria-label="Joining a shared task: tap Join and the task arrives" muted playsinline preload="none" disablepictureinpicture></video>
+        <canvas aria-hidden="true"></canvas>
+        <picture class="bezel">
+          <source type="image/avif" srcset="shots/bezel.avif" />
+          <img src="shots/bezel.png" alt="" width="980" height="2000" loading="lazy" />
+        </picture>
+      </div>
+    </section>
+    <section class="feature">
+      <div class="words">
+        <h2>Widgets</h2>
+        <p>Widgets for the Home Screen, Lock Screen and StandBy. Ask Siri to add a task or read you today’s list.</p>
+      </div>
+      <div class="phone">
+        <picture class="screen">
+          <source type="image/avif" media="(prefers-color-scheme: dark)" srcset="shots/widgets-dark.avif" />
+          <source media="(prefers-color-scheme: dark)" srcset="shots/widgets-dark.jpg" />
+          <source type="image/avif" srcset="shots/widgets-light.avif" />
+          <img src="shots/widgets-light.jpg" alt="DOTHING’s widgets on the Home Screen" width="780" height="1695" loading="lazy" />
+        </picture>
+        <video class="screen" data-clips="widget" aria-label="Tapping tasks done on the large widget" muted playsinline preload="none" disablepictureinpicture></video>
+        <canvas aria-hidden="true"></canvas>
+        <picture class="bezel">
+          <source type="image/avif" srcset="shots/bezel.avif" />
+          <img src="shots/bezel.png" alt="" width="980" height="2000" loading="lazy" />
+        </picture>
+      </div>
+    </section>
+    <section class="inside" id="more">
+      <h2>There’s more inside.</h2>
+      <p>Small things you’ll find once you start using it.</p>
+      <div class="cards" id="cards">
+        <div class="card">
+          <div class="art" role="img" aria-label="A task with three steps, ticked off one by one">
+          <div aria-hidden="true" class="scene s-steps">
+            <div class="big"><div class="tk"><div class="on"><svg viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7.5" /></svg></div></div>
+              <div class="title"><span class="txt">Finish Q4 sales deck</span></div>
+              <div class="when"><span class="txt">Today, 2:00 PM</span></div>
+            </div>
+            <div class="row">
+              <div class="step"><div class="tk"><div class="on"><svg viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7.5" /></svg></div></div><div class="name"><span class="txt">Send to Dana for review</span></div></div>
+              <div class="step"><div class="tk"><div class="on"><svg viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7.5" /></svg></div></div><div class="name"><span class="txt">Build the forecast slide</span></div></div>
+              <div class="step"><div class="tk"><div class="on"><svg viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7.5" /></svg></div></div><div class="name"><span class="txt">Add the summary slide</span></div></div>
+            </div>
+          </div>
+          </div>
+          <p><b>Steps.</b> Break a task into smaller ones and tick them off one at a time.</p>
+        </div>
+        <div class="card">
+          <div class="art" role="img" aria-label="A note with a checklist and a sketch of someone looking ahead along a rising chart">
+          <div aria-hidden="true" class="scene s-note">
+            <div class="sheet">
+              <div class="who"></div>
+              <div class="by"><span class="txt">You</span><span class="txt">Today, 10:37 AM</span></div>
+              <div class="said2"><span class="txt">Lead with the West region win. Keep it to 12 slides.</span></div>
+              <div class="item a"><div class="box"><div class="on"><svg viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7.5" /></svg></div></div><div class="label"><span class="txt">Update the forecast</span></div></div>
+              <div class="item b"><div class="box"></div><div class="label"><span class="txt">Add customer quotes</span></div></div>
+              <div class="pad">
+                <svg viewBox="0 0 144 78">
+                  <filter id="hand" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.32" numOctaves="2" seed="7" /><feDisplacementMap in="SourceGraphic" scale="1.5" /></filter>
+                  <g filter="url(#hand)">
+                    <path class="wash" d="M55 67V52.500L68 44.500 78 50 93 31.500 103 36.500 121 17V67Z" />
+                    <path class="d1" pathLength="1" d="M12 66C40 67.500 96 65 134 66.500M53 52 67 43.500 77 49 92.500 30 102 35.500 125 11M113.500 11.500 125.500 10.500 124 22.500" />
+                    <path class="d2" pathLength="1" d="M26.500 38.500C26.500 33 35 33 34.500 38.500 34 43.500 26.500 43.500 26.500 38.500M30.500 43.500C30 48 29.500 52 29.500 56.500M29.500 56.500 25 66M29.500 56.500 35 66M30.500 47 37.500 44M36.500 42 47 37 48.500 40.500 38 45.500ZM30.500 47 25 51.500 28.500 54.500" />
+                    <path class="d3" pathLength="1" d="M131 5 134.500 1.500M133 12.500H138M128 3V-1M51.500 34.500 56 32.500M60.500 30.500 65 28.500" />
+                    <path class="d3 ink" pathLength="1" d="M62 53 61 60M85 46 84 55M99 42.500V52M112 32.500 111 44M116 37 115.500 45" />
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </div>
+          </div>
+          <p><b>Notes.</b> Write it down, add a checklist, or sketch the idea right in the note.</p>
+        </div>
+        <div class="card">
+          <div class="art" role="img" aria-label="A photo, a link and a drawing attached to a task">
+          <div aria-hidden="true" class="scene s-attach">
+            <div class="tile photo">
+              <svg viewBox="0 0 80 76" preserveAspectRatio="xMidYMid slice">
+                <rect width="80" height="76" fill="#9CCBFF" /><rect y="30" width="80" height="46" fill="#CFE6FF" />
+                <circle cx="58" cy="22" r="8" fill="#FFE08A" />
+                <path d="M0 48 22 26 40 44 54 32 80 52V76H0Z" fill="#6FAE7A" /><path d="M0 60 26 44 50 58 80 46V76H0Z" fill="#3F8A57" />
+              </svg><div class="x"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" /></svg></div>
+            </div>
+            <div class="tile link">
+              <div class="globe"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></svg></div>
+              <div class="info"><span class="txt">Birthday cake ideas</span><span class="txt">Website</span></div><div class="x"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" /></svg></div>
+            </div>
+            <div class="tile sketch">
+              <svg viewBox="0 0 168 64">
+                <path pathLength="1" stroke="#F9432D" d="M40 26a11 13 0 1 0 0.1 0M40 39c2 8 20 12 30 20" />
+                <path pathLength="1" stroke="#F5B400" d="M66 18a12 14 0 1 0 0.1 0M66 32c1 10 3 18 4 27" />
+                <path pathLength="1" stroke="#2F6BFF" d="M92 26a11 13 0 1 0 0.1 0M92 39c-3 8-18 12-22 20" />
+                <path pathLength="1" stroke="#B05CFF" d="M112 54h36v-14h-36zM118 40v-8h24v8M130 32V22M130 22c-3-4 0-7 0-9 0 2 3 5 0 9" />
+              </svg><div class="x"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" /></svg></div>
+            </div>
+            <div class="clip"><svg viewBox="0 0 24 24"><path d="M21.4 11.1 12.3 20.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5" /></svg></div>
+          </div>
+          </div>
+          <p><b>Attachments.</b> Keep photos, videos, links and drawings with the task they belong to.</p>
+        </div>
+        <div class="card">
+          <div class="art" role="img" aria-label="The + button held down, hearing a task spoken aloud">
+          <div aria-hidden="true" class="scene s-voice">
+            <div class="said">
+              <div class="phrase p1"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4" /></svg><span class="txt">Call Mom tomorrow at 6 pm</span></div>
+              <div class="phrase p2"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4" /></svg><span class="txt">Ship the release Friday at 2:30 pm</span></div>
+              <div class="phrase p3"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4" /></svg><span class="txt">Review the design at 9 AM</span></div>
+            </div>
+            <div class="fab">
+              <div class="ring out"><i></i></div>
+              <div class="ring in"><i></i></div>
+              <div class="btn">
+                <svg class="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" /></svg>
+                <svg class="wave" viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4" /></svg>
+              </div>
+            </div>
+          </div>
+          </div>
+          <p><b>Voice.</b> Hold + and say it. DOTHING hears the name, the date and whether it repeats.</p>
+        </div>
+        <div class="card">
+          <div class="art" role="img" aria-label="Choosing a date and how often a task repeats">
+          <div aria-hidden="true" class="scene s-repeat">
+            <div class="sheet">
+              <div class="month"><span class="txt">November 2026 <b>›</b></span></div>
+              <div class="cell wd" style="left:5.5em;top:14em"><span class="txt">SUN</span></div><div class="cell wd" style="left:16.5em;top:14em"><span class="txt">MON</span></div><div class="cell wd" style="left:27.5em;top:14em"><span class="txt">TUE</span></div><div class="cell wd" style="left:38.5em;top:14em"><span class="txt">WED</span></div><div class="cell wd" style="left:49.5em;top:14em"><span class="txt">THU</span></div><div class="cell wd" style="left:60.5em;top:14em"><span class="txt">FRI</span></div><div class="cell wd" style="left:71.5em;top:14em"><span class="txt">SAT</span></div><div class="cell" style="left:5.5em;top:21.5em"><span class="txt">1</span></div><div class="cell" style="left:16.5em;top:21.5em"><span class="txt">2</span></div><div class="cell" style="left:27.5em;top:21.5em"><span class="txt">3</span></div><div class="cell" style="left:38.5em;top:21.5em"><span class="txt">4</span></div><div class="cell" style="left:49.5em;top:21.5em"><span class="txt">5</span></div><div class="cell" style="left:60.5em;top:21.5em"><span class="txt">6</span></div><div class="cell" style="left:71.5em;top:21.5em"><span class="txt">7</span></div><div class="cell" style="left:5.5em;top:30.9em"><span class="txt">8</span></div><div class="cell" style="left:16.5em;top:30.9em"><span class="txt">9</span></div><div class="cell" style="left:27.5em;top:30.9em"><span class="txt">10</span></div><div class="cell" style="left:38.5em;top:30.9em"><span class="txt">11</span></div><div class="cell" style="left:49.5em;top:30.9em"><span class="txt">12</span></div><div class="cell" style="left:60.5em;top:30.9em"><span class="txt">13</span></div><div class="cell" style="left:71.5em;top:30.9em"><span class="txt">14</span></div><div class="cell" style="left:5.5em;top:40.3em"><span class="txt">15</span></div><div class="cell" style="left:16.5em;top:40.3em"><span class="txt">16</span></div><div class="cell" style="left:27.5em;top:40.3em"><span class="txt">17</span></div><div class="cell" style="left:38.5em;top:40.3em"><span class="txt">18</span></div><div class="cell" style="left:49.5em;top:40.3em"><span class="txt">19</span></div><div class="cell sel" style="left:60.5em;top:40.3em"><span class="txt">20</span></div><div class="cell next day" style="left:71.5em;top:40.3em"><span class="txt">21</span></div><div class="cell" style="left:5.5em;top:49.7em"><span class="txt">22</span></div><div class="cell" style="left:16.5em;top:49.7em"><span class="txt">23</span></div><div class="cell" style="left:27.5em;top:49.7em"><span class="txt">24</span></div><div class="cell" style="left:38.5em;top:49.7em"><span class="txt">25</span></div><div class="cell" style="left:49.5em;top:49.7em"><span class="txt">26</span></div><div class="cell next week" style="left:60.5em;top:49.7em"><span class="txt">27</span></div><div class="cell" style="left:71.5em;top:49.7em"><span class="txt">28</span></div><div class="cell" style="left:5.5em;top:59.1em"><span class="txt">29</span></div><div class="cell" style="left:16.5em;top:59.1em"><span class="txt">30</span></div>
+              <div class="split"></div>
+              <div class="pick time">
+                <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg></div>
+                <div class="what"><span class="txt">Time</span></div>
+                <div class="value"><div class="opt" style="opacity:1"><span class="txt">10:47 AM</span></div></div>
+              </div>
+              <div class="pick again">
+                <div class="ico"><svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V10a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3" /></svg></div>
+                <div class="what"><span class="txt">Repeat</span></div>
+                <div class="value"><div class="opt o1"><span class="txt">Daily</span></div><div class="opt o2"><span class="txt">Weekly</span></div><div class="opt o3"><span class="txt">Monthly</span></div><div class="opt o4"><span class="txt">Yearly</span></div></div>
+              </div>
+            </div>
+          </div>
+          </div>
+          <p><b>Repeats.</b> Give a task a date and time, and let it come back daily, weekly, monthly or yearly.</p>
+        </div>
+        <div class="card">
+          <div class="art lock" role="img" aria-label="DOTHING on the Lock Screen: blocking 8 apps, with the time left and the task">
+          <div aria-hidden="true" class="scene s-lock">
+            <div class="clock"><span class="txt">Thursday, November 26</span><span class="txt">10:09</span></div>
+            <div class="live">
+              <div class="name"><span class="txt">DOTHING</span></div>
+              <div class="state"><svg viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3v3c0 2.6 4 3.6 4 6s-4 3.4-4 6v3M16 3v3c0 2.6-4 3.6-4 6s4 3.4 4 6v3" /></svg><span class="txt">blocking 8 apps</span></div>
+              <div class="stop"></div>
+              <div class="left"><span class="txt" id="lock-timer">47:58</span></div>
+              <div class="task"><i></i><div class="name2"><span class="txt">Finish Q4 sales deck</span></div></div>
+            </div>
+            <div class="key a"><svg viewBox="0 0 24 24"><path d="M8 3h8v3l-2 3v11a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V9L8 6zM12 12v2" /></svg></div>
+            <div class="key b"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><circle cx="12" cy="12.5" r="3.5" /></svg></div>
+          </div>
+          </div>
+          <p><b>Lock Screen.</b> While you’re blocking, the timer and your task stay in view without unlocking.</p>
+        </div>
+      </div>
+    </section>
+    <section class="feature wide" id="duo-part">
+      <div class="words">
+        <h2>Made for iPhone Duo.</h2>
+        <p>Use the full power of iPhone Duo to get more done.</p>
+      </div>
+      <!-- The open Duo as a picture; where 3D is available a model of the phone is
+           drawn over it and unfolds as it's scrolled to (see the last script). -->
+      <div class="duo" id="duo">
+        <picture class="screen">
+          <source type="image/avif" media="(prefers-color-scheme: dark)" srcset="shots/duo-dark.avif" />
+          <source media="(prefers-color-scheme: dark)" srcset="shots/duo-dark.jpg" />
+          <source type="image/avif" srcset="shots/duo-light.avif" />
+          <img src="shots/duo-light.jpg" alt="DOTHING on an open iPhone Duo: the list beside a task" width="1700" height="1196" loading="lazy" />
+        </picture>
+        <picture class="bezel">
+          <source type="image/avif" srcset="shots/duo-bezel.avif" />
+          <img src="shots/duo-bezel.png" alt="" width="2062" height="1498" loading="lazy" />
+        </picture>
+        <canvas aria-hidden="true"></canvas>
+      </div>
+      <div class="fold" id="fold" role="group" aria-label="The iPhone Duo's cover screen or open" hidden>
+        <button type="button" data-open="0" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.6" /><path d="M10 6v12" /></svg>Cover
+        </button>
+        <button type="button" data-open="1" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="2.6" /><path d="M12 6v12" stroke-dasharray="0.1 3" /></svg>Open
+        </button>
+      </div>
+    </section>
+    <section class="last" id="pricing">
+      <h2>No account. Pay once.</h2>
+      <p>Your tasks sync through your own iCloud. DOTHING is free for up to 5 open tasks, with 3 steps each. Pro removes the limits. No subscription.</p>
+      <a class="badge"
+         href="https://apps.apple.com/app/dothing-tasks-done/id6761752907"
+         target="_blank"
+         rel="noopener"
+         aria-label="Download DOTHING on the App Store">
+        <picture>
+          <source srcset="badge-light.svg" media="(prefers-color-scheme: dark)" />
+          <img src="badge-dark.svg" alt="Download on the App Store" width="288" height="96" loading="lazy" />
+        </picture>
+      </a>
+    </section>
+  </div>
+
+  <div class="base">
+    <div class="in">
+      <picture><source type="image/avif" srcset="logo.avif" /><img class="icon" src="logo.png" alt="DOTHING" width="144" height="144" loading="lazy" /></picture>
+      <div class="social">
+        <a href="https://www.instagram.com/dothing_app/" target="_blank" rel="noopener" aria-label="DOTHING on Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5.2" />
+            <circle cx="12" cy="12" r="4.1" />
+            <circle cx="17.2" cy="6.8" r="1.25" fill="currentColor" stroke="none" />
+          </svg>
+        </a>
+        <a href="https://www.threads.com/@dothing_app" target="_blank" rel="noopener" aria-label="DOTHING on Threads">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="rule"></div>
+
+  <footer class="footer">
+    <a href="https://premgurusamy.github.io/dothing/" target="_blank" rel="noopener">Terms &amp; Privacy</a>
+    <button type="button" id="consent-again">Cookies</button>
+    <a href="support.html">Get Support</a>
+  </footer>
+
+  <!-- Google Analytics is loaded only after "Accept" here. -->
+  <div class="consent" id="consent" role="dialog" aria-label="Cookies" hidden>
+    <p>We use Google Analytics cookies to see how visitors use this site.
+       <a href="https://premgurusamy.github.io/dothing/privacy.html" target="_blank" rel="noopener">Privacy Policy</a></p>
+    <button type="button" class="no">Decline</button>
+    <button type="button" class="yes">Accept</button>
+  </div>
+
+  <script>
+    (function () {
+      var KEY = 'dothing-analytics';
+      var box = document.getElementById('consent');
+      var loaded = false;
+      function read() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+      function write(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+      function count() {
+        if (loaded) return;
+        loaded = true;
+        var tag = document.createElement('script');
+        tag.async = true;
+        tag.src = 'https://www.googletagmanager.com/gtag/js?id=G-5E3XPWFTD4';
+        document.head.appendChild(tag);
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { dataLayer.push(arguments); };
+        gtag('js', new Date());
+        gtag('config', 'G-5E3XPWFTD4');
+      }
+      var choice = read();
+      if (choice === 'yes') count();
+      else if (choice !== 'no') box.hidden = false;
+      box.querySelector('.yes').onclick = function () { write('yes'); box.hidden = true; count(); };
+      // A no after a yes: nothing more is sent from the next page load on.
+      box.querySelector('.no').onclick = function () { write('no'); box.hidden = true; };
+      document.getElementById('consent-again').onclick = function () { box.hidden = false; };
+
+      // The first screen's depth: tell it how far the page has scrolled, while it's in view.
+      var hero = document.getElementById('hero');
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        hero.classList.add('live');
+        var queued = false;
+        var place = function () {
+          queued = false;
+          hero.style.setProperty('--s', Math.min(window.scrollY, hero.offsetHeight).toFixed(1));
+          hero.style.setProperty('--d', Math.round(window.innerHeight * 0.5));
+        };
+        var ask = function () { if (!queued) { queued = true; requestAnimationFrame(place); } };
+        window.addEventListener('scroll', ask, { passive: true });
+        place();
+      }
+
+      // The Lock Screen card's timer counts down a second at a time, and starts over at its end.
+      var timer = document.getElementById('lock-timer');
+      if (timer && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var left = 47 * 60 + 58;
+        setInterval(function () {
+          left = left > 0 ? left - 1 : 47 * 60 + 58;
+          var m = Math.floor(left / 60), sec = left % 60;
+          timer.textContent = (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+        }, 1000);
+      }
+
+      // Each part rises as it's scrolled to.
+      if ('IntersectionObserver' in window) {
+        var parts = document.querySelectorAll('.feature, .inside, .last');
+        var seen = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) { e.target.classList.remove('wait'); seen.unobserve(e.target); }
+          });
+        }, { rootMargin: '0px 0px -12% 0px' });
+        parts.forEach(function (el) { el.classList.add('wait'); seen.observe(el); });
+      }
+    })();
+  
+    // The headline's two wedges. Each line's run of letters is measured, then
+    // carried by one matrix onto a four-cornered shape in a 1872-wide drawing:
+    // line one tall at the left and short at the right, line two the other way,
+    // their facing edges parallel and the outer edges level.
+    (function () {
+      var runs = document.querySelectorAll('.headline .run');
+      if (runs.length !== 2) return;
+      var WIDE = 1872, SLOPE = 2.7, GAP = -56;
+      function matrix(w, h, q) {
+        // The box (0,0)-(w,h) onto the corners q: top-left, top-right, bottom-right, bottom-left.
+        var x0 = q[0][0], y0 = q[0][1], x1 = q[1][0], y1 = q[1][1], x2 = q[2][0], y2 = q[2][1], x3 = q[3][0], y3 = q[3][1];
+        var dx1 = x1 - x2, dx2 = x3 - x2, sx = x0 - x1 + x2 - x3;
+        var dy1 = y1 - y2, dy2 = y3 - y2, sy = y0 - y1 + y2 - y3;
+        var det = dx1 * dy2 - dx2 * dy1;
+        var g = (sx * dy2 - dx2 * sy) / det, k = (dx1 * sy - sx * dy1) / det;
+        var a = x1 - x0 + g * x1, b = x3 - x0 + k * x3, d = y1 - y0 + g * y1, e = y3 - y0 + k * y3;
+        return 'matrix3d(' + [a / w, d / w, 0, g / w, b / h, e / h, 0, k / h, 0, 0, 1, 0, x0, y0, 0, 1].join(',') + ')';
+      }
+      // Where a run's ink really starts and ends inside its box: a letter sits a
+      // little in from its own edge (an L more than an M), and the run's last
+      // letter carries the spacing meant for a next one. Measured on a canvas.
+      var pen = document.createElement('canvas').getContext('2d');
+      function ink(run, w) {
+        var cs = getComputedStyle(run), text = run.textContent.trim();
+        pen.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+        var first = pen.measureText(text[0]), last = pen.measureText(text[text.length - 1]);
+        var spacing = parseFloat(cs.letterSpacing) || 0;
+        return { left: -first.actualBoundingBoxLeft, right: w - spacing - (last.width - last.actualBoundingBoxRight) };
+      }
+      function place() {
+        var w1 = runs[0].offsetWidth, w2 = runs[1].offsetWidth, h = runs[0].offsetHeight;
+        if (!w1 || !w2) return;
+        var i1 = ink(runs[0], w1), i2 = ink(runs[1], w2);
+        var n1 = i1.right - i1.left, n2 = i2.right - i2.left;
+        // Each line's own middle height, were it flat; both lines lean by the same amount.
+        var m1 = WIDE / n1 * h, m2 = WIDE / n2 * h;
+        var lean = (SLOPE - 1) / (SLOPE + 1) * 2 * Math.min(m1, m2);
+        var big1 = m1 + lean / 2, small1 = m1 - lean / 2, small2 = m2 - lean / 2, big2 = m2 + lean / 2;
+        var L = -WIDE / 2, R = WIDE / 2;
+        // The ink, not the box, runs from edge to edge: both lines start and end together.
+        runs[0].style.transform = matrix(n1, h, [[L, 0], [R, 0], [R, small1], [L, big1]]) + ' translateX(' + (-i1.left) + 'px)';
+        runs[1].style.transform = matrix(n2, h, [[L, big1 + GAP], [R, small1 + GAP], [R, small1 + GAP + big2], [L, big1 + GAP + small2]]) + ' translateX(' + (-i2.left) + 'px)';
+        document.querySelector('.headline').style.setProperty('--hr', ((big1 + GAP + small2) / WIDE).toFixed(4));
+      }
+      place();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+    })();
+    // The feature phones play their clips while they're on screen, and stop when
+    // scrolled away. A phone with two clips shows its still between them. With
+    // Reduce Motion on, the stills stay.
+    (function () {
+      var clips = document.querySelectorAll('video[data-clips]');
+      if (!clips.length || !('IntersectionObserver' in window)) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var dark = window.matchMedia('(prefers-color-scheme: dark)');
+      function load(v) {
+        var names = v.dataset.clips.split(' ');
+        v.src = 'clips/' + names[v.turn % names.length] + (dark.matches ? '-dark' : '-light') + '.mp4';
+      }
+      function play(v) {
+        if (!v.getAttribute('src')) load(v);
+        var p = v.play();
+        if (p && p.catch) p.catch(function () {});
+      }
+      function change(v) {
+        v.classList.remove('on');
+        setTimeout(function () { load(v); if (v.seen) play(v); }, 450);
+      }
+      var watch = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          var v = e.target;
+          v.seen = e.isIntersecting;
+          if (v.seen) play(v); else v.pause();
+        });
+      }, { threshold: 0.4 });
+      clips.forEach(function (v) {
+        v.turn = 0;
+        v.addEventListener('playing', function () { v.classList.add('on'); });
+        v.addEventListener('ended', function () {
+          if (v.dataset.clips.indexOf(' ') < 0) {
+            // Rewind and go again. Where the browser can't rewind (a server that
+            // doesn't hand out parts of a file), fetch the clip afresh instead.
+            v.currentTime = 0; play(v);
+            setTimeout(function () { if (v.ended || v.currentTime > v.duration - 1) change(v); }, 700);
+            return;
+          }
+          v.turn++;
+          change(v);
+        });
+        watch.observe(v);
+      });
+      // Light or dark changed: the clips follow, like the stills.
+      if (dark.addEventListener) dark.addEventListener('change', function () {
+        clips.forEach(function (v) { if (v.getAttribute('src')) change(v); });
+      });
+    })();
+  </script>
+
+  <!-- The Duo's model (models/duo.glb) is fetched, with the 3D library, only when
+       its section is near, and never with Reduce Motion on. -->
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+  <script type="module">
+    const duo = document.getElementById('duo');
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (duo && 'IntersectionObserver' in window && !still.matches) {
+      const near = new IntersectionObserver((entries) => {
+        if (!entries[0].isIntersecting) return;
+        near.disconnect();
+        build().catch(() => {});
+      }, { rootMargin: '150% 0px' });
+      near.observe(duo);
+    }
+
+    async function build() {
+      const THREE = await import('three');
+      const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+      const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+      const canvas = duo.querySelector('canvas');
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      const scene = new THREE.Scene();
+      scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+      const camera = new THREE.PerspectiveCamera(18, 1, 0.01, 10);
+
+      const gltf = await new GLTFLoader().loadAsync('models/duo.glb');
+      const phone = gltf.scene, turn = new THREE.Group();
+      turn.add(phone);
+      scene.add(turn);
+      const box = new THREE.Box3().setFromObject(phone), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
+      phone.position.sub(mid);
+
+      // Our screens in place of the model's own: the open pair inside, Home outside.
+      const dark = window.matchMedia('(prefers-color-scheme: dark)');
+      const faces = { C_StarWhite_Screen_Inner: 'duo', C_SW_Screen_Outer: 'duo-outer' }, glass = {};
+      phone.traverse((o) => {
+        if (o.isMesh && faces[o.material.name]) {
+          glass[faces[o.material.name]] = o.material = new THREE.MeshBasicMaterial({ toneMapped: false });
+        }
+      });
+      // The inside screen is painted on a canvas, so that its left half can come
+      // into focus as the phone opens: over the sharp picture lie two blurred
+      // copies of that half, a heavy one and a light one, which clear in turn.
+      const pane = document.createElement('canvas'), pen = pane.getContext('2d');
+      let sharp = null, hazy = [], focus = -1;
+      function haze(img, by) {
+        // A blur every browser can do: halve the half-picture again and again
+        // until it's tiny, then double it back up part of the way. Each step
+        // smooths a little, and the last stretch to full size finishes it.
+        const step = (from, sx, sw, w, h) => {
+          const c = document.createElement('canvas');
+          c.width = Math.max(2, Math.round(w)); c.height = Math.max(2, Math.round(h));
+          const g = c.getContext('2d');
+          g.imageSmoothingQuality = 'high';
+          g.drawImage(from, sx, 0, sw, from.height, 0, 0, c.width, c.height);
+          return c;
+        };
+        let c = step(img, 0, img.width / 2, img.width / 4, img.height / 2);
+        while (c.width > img.width / 2 / by) c = step(c, 0, c.width, c.width / 2, c.height / 2);
+        for (let i = 0; i < 3; i++) c = step(c, 0, c.width, c.width * 2, c.height * 2);
+        return c;
+      }
+      const veil = document.createElement('canvas'), veilPen = veil.getContext('2d');
+      function inside(to) {
+        if (!sharp || Math.abs(to - focus) < 0.002) return;
+        focus = to;
+        const w = pane.width, h = pane.height, half = w / 2;
+        pen.globalAlpha = 1;
+        pen.drawImage(sharp, 0, 0, w, h);
+        [[hazy[1], 1 - (to - 0.55) / 0.45], [hazy[0], 1 - (to - 0.2) / 0.5]].forEach(([soft, much]) => {
+          much = Math.min(1, Math.max(0, much));
+          if (!much) return;
+          // The haze thins out toward the hinge, so no line shows down the middle.
+          veilPen.globalCompositeOperation = 'source-over';
+          veilPen.clearRect(0, 0, half, h);
+          veilPen.imageSmoothingQuality = 'high';
+          veilPen.drawImage(soft, 0, 0, half, h);
+          const fade = veilPen.createLinearGradient(half * 0.72, 0, half, 0);
+          fade.addColorStop(0, 'rgba(0,0,0,1)');
+          fade.addColorStop(1, 'rgba(0,0,0,0)');
+          veilPen.globalCompositeOperation = 'destination-in';
+          veilPen.fillStyle = fade;
+          veilPen.fillRect(0, 0, half, h);
+          pen.globalAlpha = much;
+          pen.drawImage(veil, 0, 0);
+        });
+        pen.globalAlpha = 1;
+        glass.duo.map.needsUpdate = true;
+      }
+      const look = () => (dark.matches ? '-dark' : '-light') + '.jpg';
+      const paint = () => Promise.all(Object.keys(glass).map(async (name) => {
+        let t;
+        if (name === 'duo') {
+          const img = await new THREE.ImageLoader().loadAsync('shots/duo' + look());
+          pane.width = veil.height = 0;
+          pane.width = img.width; pane.height = img.height;
+          veil.width = img.width / 2; veil.height = img.height;
+          sharp = img; hazy = [haze(img, 64), haze(img, 16)]; focus = -1;
+          t = new THREE.CanvasTexture(pane);
+        } else {
+          t = await new THREE.TextureLoader().loadAsync('shots/' + name + look());
+        }
+        t.flipY = false;
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        glass[name].map = t;
+        glass[name].needsUpdate = true;
+      }));
+      await paint();
+
+      // The model's own two seconds run from open to shut; here they're played
+      // backwards. `open` is 0 shut, 1 flat.
+      const mixer = new THREE.AnimationMixer(phone);
+      const fold = mixer.clipAction(gltf.animations[0]);
+      fold.play();
+      fold.paused = true;
+      let open = 0;
+      function draw() {
+        fold.time = (1 - open) * gltf.animations[0].duration * 0.999;
+        mixer.update(0);
+        // Shut, the phone is its right half: slid to the middle and turned a little.
+        phone.position.x = -mid.x - (1 - open) * size.x / 4;
+        turn.rotation.y = (1 - open) * -0.6;
+        turn.rotation.x = (1 - open) * 0.12;
+        // The left half clears as the phone settles flat.
+        inside(Math.min(1, Math.max(0, (open - 0.62) / 0.38)));
+        renderer.render(scene, camera);
+      }
+      function fit() {
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        if (!w || !h) return;
+        renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        // The open phone as wide as the picture it stands in for (the canvas is 1.24 of that).
+        camera.position.set(0, 0, size.x * 1.24 / 0.93 / (2 * Math.tan(camera.fov * Math.PI / 360) * camera.aspect));
+        camera.updateProjectionMatrix();
+        draw();
+      }
+      fit();
+      new ResizeObserver(fit).observe(canvas);
+      dark.addEventListener('change', () => paint().then(draw));
+      duo.classList.add('live');
+
+      // Moves to shut (0) or flat (1) from wherever it is, after an optional beat.
+      const pick = document.getElementById('fold'), keys = pick.querySelectorAll('button');
+      const mark = (to) => keys.forEach((k) => k.setAttribute('aria-pressed', String(Number(k.dataset.open) === to)));
+      let run = 0;
+      function go(to, wait) {
+        mark(to);
+        const mine = ++run, was = open, from = performance.now() + (wait || 0), takes = 400 + 1800 * Math.abs(to - was);
+        (function step(now) {
+          if (mine !== run) return;
+          const t = Math.min(1, Math.max(0, (now - from) / takes));
+          open = was + (to - was) * (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+          draw();
+          if (t < 1) requestAnimationFrame(step);
+        })(performance.now());
+      }
+      keys.forEach((k) => { k.onclick = () => go(Number(k.dataset.open)); });
+      pick.hidden = false;
+
+      // Scrolled to: a beat shut, then it opens by itself, once each visit. Scrolled
+      // away: shut again for next time.
+      let fresh = true;
+      new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.intersectionRatio >= 0.6) { if (fresh) { fresh = false; go(1, 700); } }
+          else if (!e.isIntersecting) { run++; open = 0; fresh = true; draw(); }
+        });
+      }, { threshold: [0, 0.6] }).observe(duo);
+    }
+  </script>
+
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <nav id="deck" aria-label="Features"><ol></ol><div class="says" aria-hidden="true"></div><div class="dots"></div></nav>
+
+  <!-- The iPhone's model (models/phone.glb), drawn as the one travelling phone
+       (#stage). Fetched as the page opens, and never with Reduce Motion on.
+       Uses the import map above. -->
+  <script type="module">
+    const marks = Array.from(document.querySelectorAll('.trio .phone, .feature .phone')).filter((p) => p.querySelector('canvas'));
+    if (marks.length && 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      build().catch(() => {});
+    }
+
+    async function build() {
+      const THREE = await import('three');
+      const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+      const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.setPixelRatio(1);
+      const scene = new THREE.Scene();
+      scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+      const camera = new THREE.PerspectiveCamera(14, 1, 0.01, 20);
+
+      const gltf = await new GLTFLoader().loadAsync('models/phone.glb');
+      const model = gltf.scene, turn = new THREE.Group();
+      const box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3());
+      model.position.sub(box.getCenter(new THREE.Vector3()));
+      turn.add(model);
+      scene.add(turn);
+      let glass = null;
+      model.traverse((o) => {
+        if (o.isMesh && o.material.name === 'COLOUR_Black_Screen') glass = o.material = new THREE.MeshBasicMaterial({ toneMapped: false });
+        // The model's screen has its own island-shaped opening, with the front
+        // camera and sensor in it and the dark front glass behind them. The clips
+        // were recorded on an iPhone 18 Pro and carry their own Dynamic Island, which
+        // landed half a millimetre lower: two islands, one grey and one black. So
+        // everything in the opening is painted the island's flat black here, and
+        // the pictures are nudged up to meet it (see `ready`).
+        if (o.isMesh && /^Front_(Cam|Sensor|Panel)/.test(o.name)) o.material = new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false });
+      });
+      if (!glass) return;
+      // How much taller than the phone a canvas is: room for the near edge as it turns.
+      const ROOM = 1.14, SLIM = size.x / size.y;
+      camera.position.set(0, 0, size.y * ROOM / (2 * Math.tan(camera.fov * Math.PI / 360)));
+
+      // Each place's two screens: its still, and (a feature) its clip once that is playing.
+      // No smaller copies of a picture are kept: a screen is drawn near its own size, and
+      // blending in a half-size copy only softened it.
+      const ready = (t) => { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.offset.y = 0.0031; return t; };
+      const views = marks.map((el) => {
+        const v = { el, canvas: el.querySelector('canvas'), video: el.querySelector('video'), img: el.querySelector('picture.screen img'), seen: false, still: null, clip: null, src: '', w: 0, h: 0, drawn: '' };
+        v.pen = v.canvas.getContext('2d');
+        if (v.video) v.clip = ready(new THREE.VideoTexture(v.video));
+        v.words = el.closest('.trio') ? null : el.parentElement.querySelector('.words');
+        return v;
+      });
+      const loader = new THREE.TextureLoader();
+      function still(v) {
+        // The phone under the headline is the biggest the phone gets, so it has a
+        // bigger picture of its own (shots/home-hd-…, 1100 wide) than the page's 780.
+        const src = v.words ? v.img.currentSrc || v.img.src : 'shots/home-hd-' + (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') + '.jpg';
+        if (!src || src === v.src) return;
+        v.src = src;
+        loader.load(src, (t) => { if (v.src === src) { v.still = ready(t); wake(); } });
+      }
+      const playing = (v) => !!v.video && v.video.classList.contains('on') && v.video.readyState >= 2;
+      const face = (v) => (playing(v) ? v.clip : v.still);
+      // One hidden drawing surface; whatever is drawn on it is copied to the canvas it's for.
+      let W = 0, H = 0;
+      function room(w, h) {
+        if (w <= W && h <= H) return;
+        W = Math.max(W, w); H = Math.max(H, h);
+        renderer.setSize(W, H, false);
+      }
+      function paint(to, w, h, tex, ry, rx) {
+        room(w, h);
+        glass.map = tex;
+        glass.needsUpdate = true;
+        turn.rotation.y = ry;
+        turn.rotation.x = rx;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setViewport(0, 0, w, h);
+        renderer.setScissor(0, 0, w, h);
+        renderer.setScissorTest(true);
+        renderer.render(scene, camera);
+        to.clearRect(0, 0, w, h);
+        to.drawImage(renderer.domElement, 0, H - h, w, h, 0, 0, w, h);
+      }
+
+      // ── The one travelling phone ──
+      const wide = window.matchMedia('(min-width: 700px)');
+      const stage = document.getElementById('stage'), stagePen = stage.getContext('2d');
+      const bar = document.querySelector('.bar');
+      let staged = false, stageDrawn = '', stageH = 0;
+      const ease = (t) => t * t * (3 - 2 * t);
+      const FADE = 1.5;
+      let showing = null, lit = 1, ticked = 0;
+      // The panel: a heading button and a paragraph for each feature, taken from the page.
+      const deck = document.getElementById('deck'), heads = deck.querySelector('ol'), says = deck.querySelector('.says'), dots = deck.querySelector('.dots');
+      let shown = -1;
+      views.forEach((v, i) => {
+        if (!v.words) return;
+        const li = document.createElement('li'), b = document.createElement('button'), p = document.createElement('p');
+        b.type = 'button';
+        b.textContent = v.words.querySelector('h2').textContent;
+        p.textContent = v.words.querySelector('p').textContent;
+        // A heading takes the page straight to where its feature rests in the middle of
+        // the window; the phone and the panel stay put, and the screen fades across.
+        b.onclick = () => {
+          const r = v.el.getBoundingClientRect();
+          window.scrollTo({ top: window.scrollY + r.top + r.height / 2 - window.innerHeight / 2, behavior: 'instant' });
+        };
+        // The paragraph twice: under its title (wide windows) and in the row under the phone (narrow).
+        const fold = document.createElement('div'), under = document.createElement('p');
+        under.textContent = p.textContent;
+        fold.appendChild(under);
+        li.appendChild(b);
+        li.appendChild(fold);
+        heads.appendChild(li);
+        says.appendChild(p);
+        v.item = li;
+        // On a narrow window only the heading in view shows, so a row of dots stands in for the list.
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.setAttribute('aria-label', b.textContent);
+        dot.onclick = b.onclick;
+        dots.appendChild(dot);
+        v.head = b; v.says = p; v.dot = dot;
+      });
+      function show(i) {
+        if (i === shown) return;
+        shown = i;
+        views.forEach((v, n) => {
+          if (!v.head) return;
+          v.head.setAttribute('aria-current', String(n === i));
+          v.says.classList.toggle('on', n === i);
+          v.item.classList.toggle('on', n === i);
+          v.dot.setAttribute('aria-current', String(n === i));
+        });
+      }
+      function travel(tall) {
+        // Up to three dots to the point, which is what an iPhone's own screen has.
+        const ratio = Math.min(3, window.devicePixelRatio || 1);
+        // The bar is fixed across the top: the phone rests in the room under it.
+        const under = bar ? bar.getBoundingClientRect().bottom + 4 : 0;
+        const clear = { h: Math.min(tall * 0.86, tall - under - 20), mid: under + (tall - under - 20) / 2 + 2 };
+        // On a narrow window the phone is as tall as the room the panel leaves it,
+        // between the foot of the title and the head of the paragraph.
+        let free = null;
+        if (!wide.matches) {
+          const from = heads.offsetTop + heads.offsetHeight + 18, to = says.offsetTop - 18;
+          if (to - from > 160) free = { mid: (from + to) / 2, h: to - from };
+        }
+        // Where each place is now: its middle, how tall the phone is there, and its lean.
+        const at = views.map((v, i) => {
+          const r = v.el.getBoundingClientRect(), h = i && free ? Math.min(free.h, (document.documentElement.clientWidth - 56) / SLIM) : Math.min(r.height, clear.h);
+          // Under the headline the phone hangs from its place's top; in a feature it sits at its middle.
+          const y = i === 0 ? r.top + h / 2 : r.top + r.height / 2;
+          // It stays on the window's middle line; the features' words are in the panel beside it.
+          // Under the headline it is in the middle; in the features, on the right of the
+          // page's column (wide) or in the middle between its words (narrow).
+          const cw = document.documentElement.clientWidth;
+          return { v, x: i === 0 ? r.left + r.width / 2 : cw / 2 + (wide.matches ? Math.min(cw, 1120) * 0.22 : 0), y, h, lean: 0 };
+        });
+        const mid = tall / 2, last = at.length - 1;
+        // Where a feature's phone rests: the window's middle, or on a narrow window
+        // the middle of the room between the title and the paragraph.
+        const rest = free ? free.mid : clear.mid;
+        // Between which two places is the middle of the window?
+        let k = 0;
+        while (k < last && at[k + 1].y <= mid) k++;
+        const a = at[k], b = at[Math.min(k + 1, last)];
+        let p = 0;
+        if (k < last && a.y < mid) p = ease(Math.min(1, Math.max(0, ((mid - a.y) / (b.y - a.y) - 0.3) / 0.4)));
+        let x = a.x + (b.x - a.x) * p, h = a.h + (b.h - a.h) * p;
+        // It waits at its first place until that reaches the middle, holds the middle, and leaves with its last.
+        let y = k === 0 && a.y > clear.mid ? a.y : k === last ? Math.min(rest, a.y + rest - mid) : k === 0 ? clear.mid + (rest - clear.mid) * p : rest;
+        // The panel comes in with the first feature, stays, and leaves with the last.
+        const slide = at[1].y > mid ? at[1].y - mid : at[last].y < mid ? at[last].y - mid : 0;
+        // Between features the phone doesn't turn. When the place in view changes, its screen
+        // fades out to dark and the new one fades in: FADE seconds, half each way,
+        // by the clock and not by the scroll. `lit` is how bright the screen is now.
+        const want = p < 0.5 ? a.v : b.v, clock = performance.now();
+        const step = Math.min(0.1, (clock - (ticked || clock)) / 1000) / (FADE / 2);
+        ticked = clock;
+        if (!showing) showing = want;
+        // The one exception: from the headline to the first feature (and back) the
+        // phone turns once fully round as the page scrolls, and the screen changes
+        // behind its back, half-way, with no fade.
+        const spin = k === 0 && p > 0 && p < 1 ? p : 0;
+        if (spin && showing !== want && (showing === at[0].v || showing === at[1].v)) { showing = want; lit = 1; }
+        if (showing !== want) { lit = Math.max(0, lit - step); if (!lit) showing = want; }
+        else lit = Math.min(1, lit + step);
+        const fading = showing !== want || lit < 1;
+        if (!fading) ticked = 0;
+        const now = showing;
+        still(now); still(want);
+        const tex = face(now), glow = ease(lit);
+        // The bar among the dots fills as the clip in view plays.
+        if (now.dot && now.video) now.dot.style.setProperty('--p', playing(now) && now.video.duration ? (now.video.currentTime / now.video.duration).toFixed(3) : '0');
+        // On a narrow window its words sit over and under the phone, which is already
+        // waiting in the middle as the first feature arrives: there the panel fades
+        // in where it stands. Leaving, panel and phone go up together.
+        const fadeIn = !wide.matches && slide > 0;
+        deck.style.transform = 'translateY(' + (fadeIn ? 0 : slide).toFixed(1) + 'px)';
+        deck.style.opacity = fadeIn ? Math.max(0, 1 - slide / (tall * 0.15)).toFixed(3) : '1';
+        deck.style.visibility = Math.abs(slide) < tall && !(fadeIn && slide >= tall * 0.15) ? 'visible' : 'hidden';
+        show(Math.max(1, views.indexOf(want)));
+
+        // The canvas is made the phone's own size whenever the phone is at rest, so its
+        // picture is drawn dot for dot; only while it changes size between two places
+        // is the canvas stretched to fit.
+        const most = !stageH || p === 0 || p === 1 ? Math.round(h * ROOM * ratio) : stageH;
+        if (most && Math.abs(most - stageH) > 1) {
+          stageH = most;
+          stage.height = most; stage.width = Math.round(most * SLIM * 1.5);
+          stage.style.height = most / ratio + 'px'; stage.style.width = stage.width / ratio + 'px';
+          stageDrawn = '';
+        }
+        const scale = h * ROOM / (stageH / ratio), cw = stage.width / ratio * scale, ch = stageH / ratio * scale;
+        stage.style.transform = 'translate(' + (x - cw / 2).toFixed(2) + 'px,' + (y - ch / 2).toFixed(2) + 'px) scale(' + scale.toFixed(4) + ')';
+        const on = y + ch / 2 > 0 && y - ch / 2 < tall;
+        const moving = playing(now) || fading;
+        if (tex && on) {
+          const ry = spin * Math.PI * 2;
+          const key = tex.uuid + ' ' + glow.toFixed(3) + ' ' + ry.toFixed(4);
+          if (moving || key !== stageDrawn) {
+            stageDrawn = key;
+            glass.color.setScalar(glow);
+            paint(stagePen, stage.width, stage.height, tex, ry, 0);
+          }
+        }
+        return fading || (on && moving);
+      }
+
+      // Drawn when something has changed: a scroll, a resize, a clip's next frame.
+      let asked = false;
+      function wake() { if (!asked) { asked = true; requestAnimationFrame(frame); } }
+      function frame() {
+        asked = false;
+        if (!staged) {
+          staged = true;
+          document.documentElement.classList.add('staged');
+        }
+        const busy = travel(window.innerHeight);
+        if (busy) wake();
+      }
+      window.addEventListener('scroll', wake, { passive: true });
+      window.addEventListener('resize', wake);
+      wide.addEventListener('change', () => { stageDrawn = ''; wake(); });
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => setTimeout(wake, 50));
+      views.forEach((v) => {
+        if (v.video) ['playing', 'pause', 'loadeddata'].forEach((e) => v.video.addEventListener(e, wake));
+      });
+      wake();
+    }
+  </script>
 
 </body>
 </html>
