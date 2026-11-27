@@ -15,6 +15,32 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <!-- Which language: the one asked for in the address (?lang=fr), else the one chosen
+       before, else the first of the visitor's own languages that the site has. English
+       otherwise. Until the words are swapped (the script after the page's last word), a
+       page in another language is kept unseen, so English never flashes by. -->
+  <script>
+    (function () {
+      var have = ['en', 'fr', 'de', 'ja', 'ko', 'zh'], lang = null;
+      try { lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('dothing-lang'); } catch (e) {}
+      if (have.indexOf(lang) < 0) {
+        lang = null;
+        var own = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+        for (var i = 0; i < own.length && !lang; i++) {
+          var two = String(own[i]).toLowerCase().slice(0, 2);
+          if (have.indexOf(two) >= 0) lang = two;
+        }
+      }
+      window.LANG = lang || 'en';
+      var root = document.documentElement;
+      root.lang = window.LANG === 'zh' ? 'zh-Hans' : window.LANG;
+      if (window.LANG !== 'en') {
+        root.classList.add('swap');
+        setTimeout(function () { root.classList.remove('swap'); }, 2500);
+      }
+    })();
+  </script>
+  <style>.swap body { visibility: hidden; }</style>
   <style>
     /* The support page: the home page's colours, dotted paper, bar and foot, around one column of help. */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -98,6 +124,9 @@
       line-height: 1.2;
     }
     .footer a { transition: opacity 0.2s ease; }
+    .footer select { font: inherit; color: var(--grey); background: none; border: 0; padding: 0; cursor: pointer; -webkit-appearance: none; appearance: none; }
+    :lang(ko) { word-break: keep-all; }
+    :lang(ja), :lang(zh-Hans) { line-break: strict; }
     .footer a:hover { opacity: 0.6; }
   </style>
 </head>
@@ -142,7 +171,62 @@
   <footer class="footer">
     <a href="https://premgurusamy.github.io/dothing/" target="_blank" rel="noopener">Terms &amp; Privacy</a>
     <a href="index.html">dothing.app</a>
+    <select id="lang" aria-label="Language">
+      <option value="en">English</option>
+      <option value="fr">Français</option>
+      <option value="de">Deutsch</option>
+      <option value="ja">日本語</option>
+      <option value="ko">한국어</option>
+      <option value="zh">简体中文</option>
+    </select>
   </footer>
+  <!-- The page's words in the other five languages, each list in the order of `keys`
+       (the English as it stands on the page). The script finds each piece of English
+       text, and each label read out by a screen reader, and puts the visitor's
+       language in its place. UNREVIEWED by native speakers, except where the words
+       are the app's own. -->
+  <script>
+    (function () {
+      var root = document.documentElement, lang = window.LANG;
+      var pick = document.getElementById('lang');
+      if (pick) {
+        pick.value = lang;
+        // Choosing a language keeps it for next time and shows the page afresh in it.
+        pick.onchange = function () {
+          try { localStorage.setItem('dothing-lang', pick.value); } catch (e) {}
+          var at = new URL(location.href);
+          at.searchParams.delete('lang');
+          location.replace(at.pathname + at.search);
+        };
+      }
+      if (lang === 'en') return;
+      var words = {"keys":["Support — DOTHING","Download","Support","Email",". It comes straight to me, Prem, the person who makes DOTHING.","In the app","On Home, tap the ●● button at the bottom left, then Contact me. It starts an email to the same address.","Get DOTHING","DOTHING is on the App Store, for iPhone.","Pro","DOTHING is free for up to 5 open tasks, with 3 steps each. Pro removes the limits. To get Pro back on a new iPhone, or after reinstalling, tap ●● on Home and then Restore Purchases.","Your tasks","There is no DOTHING account. Your tasks live on your iPhone and sync through your own iCloud. A task you delete stays in Recently deleted for 30 days: tap ●● on Home, then Recently deleted.","Delete everything","Deleting the app removes your tasks from that iPhone. The copy in your iCloud is yours to remove, in iOS Settings ▸ your name ▸ iCloud ▸ Storage ▸ DOTHING.","Terms & Privacy","Download DOTHING on the App Store","Download on the App Store"],"fr":["Assistance — DOTHING","Télécharger","Assistance","Écrivez à",". Votre message m’arrive directement : je suis Prem, la personne qui crée DOTHING.","Dans l’app","Sur l’accueil, touchez le bouton ●● en bas à gauche, puis Me contacter. Un e-mail s’ouvre vers la même adresse.","Obtenir DOTHING","DOTHING est disponible dans l’App Store, pour iPhone.","Pro","DOTHING est gratuit jusqu’à 5 tâches ouvertes, avec 3 étapes chacune. Pro supprime les limites. Pour retrouver Pro sur un nouvel iPhone, ou après une réinstallation, touchez ●● sur l’accueil, puis Restaurer les achats.","Vos tâches","Il n’y a pas de compte DOTHING. Vos tâches sont sur votre iPhone et se synchronisent via votre propre iCloud. Une tâche supprimée reste 30 jours dans Supprimées récemment : touchez ●● sur l’accueil, puis Supprimées récemment.","Tout supprimer","Supprimer l’app retire vos tâches de cet iPhone. La copie dans votre iCloud vous appartient : supprimez-la dans Réglages iOS ▸ votre nom ▸ iCloud ▸ Stockage ▸ DOTHING.","Conditions et confidentialité","Télécharger DOTHING dans l’App Store","Télécharger dans l’App Store"],"de":["Support — DOTHING","Laden","Support","Schreib an",". Die Nachricht kommt direkt bei mir an: Prem, der DOTHING entwickelt.","In der App","Tippe auf dem Startbildschirm der App unten links auf ●● und dann auf „Schreib mir“. Es öffnet sich eine E-Mail an dieselbe Adresse.","DOTHING laden","DOTHING gibt es im App Store, für das iPhone.","Pro","DOTHING ist kostenlos für bis zu 5 offene Aufgaben mit je 3 Schritten. Pro hebt die Grenzen auf. Um Pro auf einem neuen iPhone oder nach einer Neuinstallation zurückzuholen, tippe auf dem Startbildschirm der App auf ●● und dann auf „Käufe wiederherstellen“.","Deine Aufgaben","Es gibt kein DOTHING-Konto. Deine Aufgaben liegen auf deinem iPhone und werden über deine eigene iCloud synchronisiert. Eine gelöschte Aufgabe bleibt 30 Tage in „Zuletzt gelöscht“: Tippe auf dem Startbildschirm der App auf ●● und dann auf „Zuletzt gelöscht“.","Alles löschen","Wenn du die App löschst, verschwinden deine Aufgaben von diesem iPhone. Die Kopie in deiner iCloud kannst du selbst entfernen: iOS-Einstellungen ▸ dein Name ▸ iCloud ▸ Speicher ▸ DOTHING.","AGB & Datenschutz","DOTHING im App Store laden","Laden im App Store"],"ja":["サポート — DOTHING","ダウンロード","サポート","メール：","。DOTHINGを作っているPrem本人に直接届きます。","アプリ内で","ホームで左下の●●ボタンをタップし、「お問い合わせ」を選びます。同じアドレス宛のメールが開きます。","DOTHINGを入手","DOTHINGはApp StoreでiPhone向けに配信中です。","Pro","DOTHINGは未完了のタスク5件、それぞれ3ステップまで無料です。Proで制限がなくなります。新しいiPhoneや再インストール後にProを戻すには、ホームで●●をタップし、「購入を復元」を選びます。","あなたのタスク","DOTHINGのアカウントはありません。タスクはiPhoneに保存され、あなた自身のiCloudで同期されます。削除したタスクは30日間「最近削除した項目」に残ります。ホームで●●をタップし、「最近削除した項目」を選びます。","すべて削除する","アプリを削除すると、そのiPhoneからタスクが消えます。iCloud上のコピーはご自身で削除できます：iOSの設定 ▸ 自分の名前 ▸ iCloud ▸ ストレージ ▸ DOTHING。","利用規約とプライバシー","App StoreでDOTHINGをダウンロード","App Storeからダウンロード"],"ko":["지원 — DOTHING","다운로드","지원","이메일:",". DOTHING을 만드는 저, Prem에게 바로 전달됩니다.","앱에서","홈에서 왼쪽 아래의 ●● 버튼을 탭한 다음 ‘문의하기’를 탭하세요. 같은 주소로 보내는 이메일이 열립니다.","DOTHING 받기","DOTHING은 App Store에서 iPhone용으로 받을 수 있습니다.","Pro","DOTHING은 진행 중인 할 일 5개, 각각 3단계까지 무료입니다. Pro는 제한을 없애 줍니다. 새 iPhone이나 재설치 후에 Pro를 되찾으려면 홈에서 ●●를 탭한 다음 ‘구입 항목 복원’을 탭하세요.","내 할 일","DOTHING 계정은 없습니다. 할 일은 iPhone에 저장되고 사용자의 iCloud를 통해 동기화됩니다. 삭제한 할 일은 30일 동안 ‘최근 삭제된 항목’에 남습니다. 홈에서 ●●를 탭한 다음 ‘최근 삭제된 항목’을 탭하세요.","모두 삭제하기","앱을 삭제하면 해당 iPhone에서 할 일이 지워집니다. iCloud에 있는 사본은 직접 삭제할 수 있습니다: iOS 설정 ▸ 내 이름 ▸ iCloud ▸ 저장 공간 ▸ DOTHING.","약관 및 개인정보","App Store에서 DOTHING 다운로드","App Store에서 다운로드"],"zh":["支持 — DOTHING","下载","支持","发邮件至","。邮件会直接发到我这里：我是 DOTHING 的开发者 Prem。","在 App 中","在主页轻点左下角的 ●● 按钮，然后轻点“联系我”。会打开一封发往同一地址的邮件。","获取 DOTHING","DOTHING 已在 App Store 上架，适用于 iPhone。","Pro","DOTHING 可免费使用 5 个进行中的任务，每个 3 个步骤。Pro 解除这些限制。要在新 iPhone 上或重新安装后找回 Pro，请在主页轻点 ●●，然后轻点“恢复购买”。","你的任务","DOTHING 没有账户。你的任务保存在 iPhone 上，并通过你自己的 iCloud 同步。删除的任务会在“最近删除”中保留 30 天：在主页轻点 ●●，然后轻点“最近删除”。","删除全部内容","删除 App 会移除这部 iPhone 上的任务。iCloud 中的副本由你自己删除：iOS 设置 ▸ 你的姓名 ▸ iCloud ▸ 储存空间 ▸ DOTHING。","条款与隐私","在 App Store 下载 DOTHING","在 App Store 下载"]};
+      var to = words[lang], from = {};
+      if (!to) { root.classList.remove('swap'); return; }
+      words.keys.forEach(function (k, i) { from[k] = to[i]; });
+      var tidy = function (t) { return t.replace(/\s+/g, ' ').trim(); };
+      var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), node, list = [];
+      while ((node = walk.nextNode())) list.push(node);
+      list.forEach(function (n) {
+        var tag = n.parentNode && n.parentNode.nodeName;
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'OPTION') return;
+        var was = n.nodeValue, key = tidy(was);
+        if (!key || from[key] === undefined) return;
+        // A space that stood before or after the words stays where it was, except in
+        // Japanese and Chinese, which put none between sentences.
+        var gap = lang === 'ja' || lang === 'zh' ? '' : ' ';
+        n.nodeValue = (/^\s/.test(was) ? gap : '') + from[key] + (/\s$/.test(was) ? gap : '');
+      });
+      ['aria-label', 'alt'].forEach(function (name) {
+        Array.prototype.forEach.call(document.querySelectorAll('[' + name + ']'), function (el) {
+          var key = tidy(el.getAttribute(name));
+          if (from[key] !== undefined) el.setAttribute(name, from[key]);
+        });
+      });
+      if (from[document.title] !== undefined) document.title = from[document.title];
+      root.classList.remove('swap');
+    })();
+  </script>
 
 </body>
 </html>

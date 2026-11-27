@@ -28,6 +28,32 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <!-- Which language: the one asked for in the address (?lang=fr), else the one chosen
+       before, else the first of the visitor's own languages that the site has. English
+       otherwise. Until the words are swapped (the script after the page's last word), a
+       page in another language is kept unseen, so English never flashes by. -->
+  <script>
+    (function () {
+      var have = ['en', 'fr', 'de', 'ja', 'ko', 'zh'], lang = null;
+      try { lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('dothing-lang'); } catch (e) {}
+      if (have.indexOf(lang) < 0) {
+        lang = null;
+        var own = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+        for (var i = 0; i < own.length && !lang; i++) {
+          var two = String(own[i]).toLowerCase().slice(0, 2);
+          if (have.indexOf(two) >= 0) lang = two;
+        }
+      }
+      window.LANG = lang || 'en';
+      var root = document.documentElement;
+      root.lang = window.LANG === 'zh' ? 'zh-Hans' : window.LANG;
+      if (window.LANG !== 'en') {
+        root.classList.add('swap');
+        setTimeout(function () { root.classList.remove('swap'); }, 2500);
+      }
+    })();
+  </script>
+  <style>.swap body { visibility: hidden; }</style>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -783,6 +809,12 @@
       font-size: 14px;
       line-height: 1.2;
     }
+    /* The language menu: plain text like the links beside it, opening the system's own list. */
+    .footer select { font: inherit; color: var(--grey); background: none; border: 0; padding: 0; cursor: pointer; -webkit-appearance: none; appearance: none; }
+    .footer { flex-wrap: wrap; }
+    /* Korean keeps its words whole; Japanese and Chinese break lines by their own rules. */
+    :lang(ko) { word-break: keep-all; }
+    :lang(ja), :lang(zh-Hans) { line-break: strict; }
     .footer a, .footer button { transition: opacity 0.2s ease; }
     .footer a:hover, .footer button:hover { opacity: 0.6; }
     .footer button {
@@ -1274,6 +1306,14 @@
     <a href="https://premgurusamy.github.io/dothing/" target="_blank" rel="noopener">Terms &amp; Privacy</a>
     <button type="button" id="consent-again">Cookies</button>
     <a href="support.html">Get Support</a>
+    <select id="lang" aria-label="Language">
+      <option value="en">English</option>
+      <option value="fr">Français</option>
+      <option value="de">Deutsch</option>
+      <option value="ja">日本語</option>
+      <option value="ko">한국어</option>
+      <option value="zh">简体中文</option>
+    </select>
   </footer>
 
   <!-- Google Analytics is loaded only after "Accept" here. -->
@@ -1283,6 +1323,54 @@
     <button type="button" class="no">Decline</button>
     <button type="button" class="yes">Accept</button>
   </div>
+
+  <!-- The page's words in the other five languages, each list in the order of `keys`
+       (the English as it stands on the page). The script finds each piece of English
+       text, and each label read out by a screen reader, and puts the visitor's
+       language in its place. UNREVIEWED by native speakers, except where the words
+       are the app's own. -->
+  <script>
+    (function () {
+      var root = document.documentElement, lang = window.LANG;
+      var pick = document.getElementById('lang');
+      if (pick) {
+        pick.value = lang;
+        // Choosing a language keeps it for next time and shows the page afresh in it.
+        pick.onchange = function () {
+          try { localStorage.setItem('dothing-lang', pick.value); } catch (e) {}
+          var at = new URL(location.href);
+          at.searchParams.delete('lang');
+          location.replace(at.pathname + at.search);
+        };
+      }
+      if (lang === 'en') return;
+      var words = {"keys":["DOTHING — Tasks & Focus","Download","The to-do app that doesn’t give you more to do.","No clutter. No busywork. Just doing.","On a computer? Scan to get it on your iPhone.","Add a task","Type a task, or hold + and say it. Two lists, Today and Upcoming. That’s the whole structure.","Block apps","Hold to block distracting apps while you work on a task. The timer stays in the Dynamic Island and on the Lock Screen.","See your focus","Your focused hours by day and by week, beside your Screen Time, and the tasks that got the most of them.","Share a task","Share with family or coworkers. Everyone sees the same steps and notes. Hold two iPhones together to hand a task over.","Join in a tap","Open the invitation and tap Join. The task arrives with its steps, notes and people.","Widgets","Widgets for the Home Screen, Lock Screen and StandBy. Ask Siri to add a task or read you today’s list.","Everything a task needs.","Steps, notes, attachments, voice and repeats. Nothing you won’t use.","Steps.","Break a task into smaller ones and tick them off one at a time.","Notes.","Write it down, add a checklist, or sketch the idea right in the note.","Attachments.","Keep photos, videos, links and drawings with the task they belong to.","Voice.","Hold + and say it. DOTHING hears the name, the date and whether it repeats.","Repeats.","Give a task a date and time, and let it come back daily, weekly, monthly or yearly.","Lock Screen.","While you’re blocking, the timer and your task stay in view without unlocking.","Finish Q4 sales deck","Today, 2:00 PM","Send to Dana for review","Build the forecast slide","Add the summary slide","You","Today, 10:37 AM","Lead with the West region win. Keep it to 12 slides.","Update the forecast","Add customer quotes","Birthday cake ideas","Website","Call Mom tomorrow at 6 pm","Ship the release Friday at 2:30 pm","Review the design at 9 AM","November 2026","SUN","MON","TUE","WED","THU","FRI","SAT","Time","10:47 AM","Repeat","Daily","Weekly","Monthly","Yearly","Thursday, November 26","blocking 8 apps","Made for iPhone Duo.","Use the full power of iPhone Duo to get more done.","Cover","Open","Free to start. Pay once.","No account and no subscription. Free gives you 5 open tasks with 3 steps each. Pro removes the limits for good. Your tasks stay in your own iCloud.","Terms & Privacy","Cookies","Get Support","We use Google Analytics cookies to see how visitors use this site.","Privacy Policy","Decline","Accept","Download DOTHING on the App Store","Download on the App Store","Features","Language"],"fr":["DOTHING — Tâches et concentration","Télécharger","L’app de tâches qui ne vous donne pas plus à faire.","Rien de superflu. Rien d’inutile. Juste faire.","Sur ordinateur ? Scannez pour l’obtenir sur votre iPhone.","Ajouter une tâche","Tapez une tâche, ou maintenez + et dites-la. Deux listes, Aujourd’hui et À venir. C’est toute la structure.","Bloquer des apps","Maintenez pour bloquer les apps qui vous distraient pendant que vous travaillez sur une tâche. Le minuteur reste dans la Dynamic Island et sur l’écran verrouillé.","Voir sa concentration","Vos heures de concentration par jour et par semaine, à côté de votre Temps d’écran, et les tâches qui en ont reçu le plus.","Partager une tâche","Partagez avec la famille ou des collègues. Tout le monde voit les mêmes étapes et les mêmes notes. Rapprochez deux iPhone pour transmettre une tâche.","Rejoindre en un geste","Ouvrez l’invitation et touchez Rejoindre. La tâche arrive avec ses étapes, ses notes et ses participants.","Widgets","Des widgets pour l’écran d’accueil, l’écran verrouillé et le mode En veille. Demandez à Siri d’ajouter une tâche ou de vous lire la liste du jour.","Tout ce qu’il faut à une tâche.","Étapes, notes, pièces jointes, voix et répétitions. Rien que vous n’utiliserez pas.","Étapes.","Divisez une tâche en plus petites et cochez-les une à une.","Notes.","Écrivez, ajoutez une liste à cocher ou esquissez l’idée directement dans la note.","Pièces jointes.","Gardez photos, vidéos, liens et dessins avec la tâche concernée.","Voix.","Maintenez + et dites-la. DOTHING entend le nom, la date et si elle se répète.","Répétitions.","Donnez une date et une heure à une tâche, et faites-la revenir chaque jour, semaine, mois ou année.","Écran verrouillé.","Pendant le blocage, le minuteur et votre tâche restent visibles sans déverrouiller.","Finir la présentation T4","Aujourd’hui, 14:00","Envoyer à Dana pour relecture","Préparer la diapo des prévisions","Ajouter la diapo de synthèse","Vous","Aujourd’hui, 10:37","Commencer par le succès de la région Ouest. 12 diapos maximum.","Mettre à jour les prévisions","Ajouter des citations clients","Idées de gâteau","Site web","Appeler Maman demain à 18 h","Livrer la version vendredi à 14 h 30","Revoir la maquette à 9 h","novembre 2026","DIM","LUN","MAR","MER","JEU","VEN","SAM","Heure","10:47","Répéter","Tous les jours","Toutes les semaines","Tous les mois","Tous les ans","jeudi 26 novembre","blocage de 8 apps","Conçu pour l’iPhone Duo.","Profitez de toute la puissance de l’iPhone Duo pour en faire plus.","Fermé","Ouvert","Gratuit pour commencer. Un seul paiement.","Pas de compte, pas d’abonnement. La version gratuite offre 5 tâches ouvertes, avec 3 étapes chacune. Pro supprime les limites pour de bon. Vos tâches restent dans votre propre iCloud.","Conditions et confidentialité","Cookies","Assistance","Nous utilisons les cookies de Google Analytics pour voir comment les visiteurs utilisent ce site.","Politique de confidentialité","Refuser","Accepter","Télécharger DOTHING dans l’App Store","Télécharger dans l’App Store","Fonctionnalités","Langue"],"de":["DOTHING — Aufgaben & Fokus","Laden","Die To-do-App, die dir nicht noch mehr zu tun gibt.","Kein Durcheinander. Keine Fleißarbeit. Einfach machen.","Am Computer? Scannen und aufs iPhone laden.","Aufgabe hinzufügen","Tippe eine Aufgabe ein oder halte + und sag sie. Zwei Listen, Heute und Demnächst. Das ist die ganze Struktur.","Apps blockieren","Halte, um ablenkende Apps zu blockieren, während du an einer Aufgabe arbeitest. Der Timer bleibt in der Dynamic Island und auf dem Sperrbildschirm.","Fokus sehen","Deine Fokusstunden pro Tag und pro Woche, neben deiner Bildschirmzeit, und die Aufgaben, die am meisten davon bekommen haben.","Aufgabe teilen","Teile mit Familie oder Kollegen. Alle sehen dieselben Schritte und Notizen. Halte zwei iPhones aneinander, um eine Aufgabe zu übergeben.","Mit einem Tipp beitreten","Öffne die Einladung und tippe auf Beitreten. Die Aufgabe kommt mit ihren Schritten, Notizen und Personen an.","Widgets","Widgets für Home-Bildschirm, Sperrbildschirm und Standby. Bitte Siri, eine Aufgabe hinzuzufügen oder dir die heutige Liste vorzulesen.","Alles, was eine Aufgabe braucht.","Schritte, Notizen, Anhänge, Sprache und Wiederholungen. Nichts, was du nicht nutzt.","Schritte.","Teile eine Aufgabe in kleinere auf und hake sie nacheinander ab.","Notizen.","Schreib es auf, füge eine Checkliste hinzu oder skizziere die Idee direkt in der Notiz.","Anhänge.","Behalte Fotos, Videos, Links und Zeichnungen bei der Aufgabe, zu der sie gehören.","Sprache.","Halte + und sag es. DOTHING versteht den Namen, das Datum und ob sie sich wiederholt.","Wiederholungen.","Gib einer Aufgabe Datum und Uhrzeit und lass sie täglich, wöchentlich, monatlich oder jährlich wiederkommen.","Sperrbildschirm.","Während du blockierst, bleiben Timer und Aufgabe sichtbar, ohne zu entsperren.","Q4-Präsentation fertigstellen","Heute, 14:00","An Jana zur Durchsicht schicken","Prognose-Folie bauen","Fazit-Folie ergänzen","Du","Heute, 10:37","Mit dem Erfolg in Region West starten. Maximal 12 Folien.","Prognose aktualisieren","Kundenstimmen ergänzen","Ideen für die Torte","Website","Mama morgen um 18 Uhr anrufen","Release am Freitag um 14:30 ausliefern","Design um 9 Uhr prüfen","November 2026","SO","MO","DI","MI","DO","FR","SA","Uhrzeit","10:47","Wiederholen","Täglich","Wöchentlich","Monatlich","Jährlich","Donnerstag, 26. November","8 Apps blockiert","Gemacht für das iPhone Duo.","Nutze die volle Stärke des iPhone Duo, um mehr zu schaffen.","Zu","Offen","Kostenlos starten. Einmal zahlen.","Kein Konto und kein Abo. Kostenlos gibt es 5 offene Aufgaben mit je 3 Schritten. Pro hebt die Grenzen dauerhaft auf. Deine Aufgaben bleiben in deiner eigenen iCloud.","AGB & Datenschutz","Cookies","Support","Wir verwenden Cookies von Google Analytics, um zu sehen, wie Besucher diese Website nutzen.","Datenschutzerklärung","Ablehnen","Akzeptieren","DOTHING im App Store laden","Laden im App Store","Funktionen","Sprache"],"ja":["DOTHING — タスクと集中","ダウンロード","やることを増やさないToDoアプリ。","ごちゃごちゃなし。余計な作業なし。ただ、やるだけ。","パソコンでご覧ですか？読み取ってiPhoneで入手。","タスクを追加","タスクを入力するか、＋を長押しして話すだけ。リストは「今日」と「今後」の2つ。構造はそれだけです。","アプリをブロック","タスクに取り組む間、長押しで気が散るアプリをブロック。タイマーはDynamic Islandとロック画面に表示されます。","集中を見る","日ごと・週ごとの集中時間をスクリーンタイムと並べて表示。いちばん時間を使ったタスクもわかります。","タスクを共有","家族や同僚と共有。全員が同じステップとメモを見られます。2台のiPhoneを近づけてタスクを渡せます。","タップで参加","招待を開いて「参加」をタップ。タスクがステップ、メモ、メンバーと一緒に届きます。","ウィジェット","ホーム画面、ロック画面、スタンバイ用のウィジェット。Siriに頼んでタスクを追加したり、今日のリストを読み上げてもらえます。","タスクに必要なものすべて。","ステップ、メモ、添付、音声、繰り返し。使わないものはありません。","ステップ。","タスクを小さく分けて、ひとつずつチェック。","メモ。","書き留める、チェックリストを足す、メモの中でアイデアをスケッチする。","添付。","写真、ビデオ、リンク、スケッチを、そのタスクと一緒に。","音声。","＋を長押しして話すだけ。DOTHINGが名前、日付、繰り返しを聞き取ります。","繰り返し。","タスクに日時を設定して、毎日・毎週・毎月・毎年、繰り返せます。","ロック画面。","ブロック中は、ロックを解除しなくてもタイマーとタスクが見えます。","Q4の営業資料を仕上げる","今日 14:00","田中さんにレビューを依頼","見通しのスライドを作る","まとめのスライドを追加","自分","今日 10:37","関西エリアの成功事例から始める。スライドは12枚まで。","見通しを更新","お客様の声を追加","ケーキのアイデア","ウェブサイト","明日18時にお母さんに電話","金曜14時30分にリリース","9時にデザインを確認","2026年11月","日","月","火","水","木","金","土","時刻","10:47","繰り返し","毎日","毎週","毎月","毎年","11月26日 木曜日","8個のアプリをブロック中","iPhone Duoのために。","iPhone Duoの力をすべて使って、もっと進めよう。","閉じる","開く","無料で始めて、支払いは一度だけ。","アカウントもサブスクリプションも不要。無料では未完了のタスクを5件、それぞれ3ステップまで。Proなら制限がずっとなくなります。タスクはあなた自身のiCloudに保存されます。","利用規約とプライバシー","Cookie","サポート","このサイトの利用状況を把握するため、Google AnalyticsのCookieを使用しています。","プライバシーポリシー","拒否","同意する","App StoreでDOTHINGをダウンロード","App Storeからダウンロード","機能","言語"],"ko":["DOTHING — 할 일과 집중","다운로드","할 일을 더 늘리지 않는 할 일 앱.","복잡함 없이. 잡무 없이. 그냥 하기.","컴퓨터로 보고 계신가요? 스캔해서 iPhone에 받으세요.","할 일 추가","할 일을 입력하거나 +를 길게 누르고 말하세요. 목록은 오늘과 예정, 두 가지뿐입니다. 구조는 그게 전부예요.","앱 차단","할 일에 집중하는 동안 길게 눌러 방해되는 앱을 차단하세요. 타이머는 Dynamic Island와 잠금 화면에 계속 표시됩니다.","집중 확인","일별, 주별 집중 시간을 스크린 타임과 나란히 보여 주고, 가장 많은 시간을 쓴 할 일도 알려 줍니다.","할 일 공유","가족이나 동료와 공유하세요. 모두가 같은 단계와 메모를 봅니다. iPhone 두 대를 가까이 대면 할 일을 넘겨줄 수 있습니다.","탭 한 번으로 참여","초대를 열고 참여를 탭하세요. 할 일이 단계, 메모, 참여자와 함께 도착합니다.","위젯","홈 화면, 잠금 화면, 스탠바이용 위젯. Siri에게 할 일을 추가하거나 오늘 목록을 읽어 달라고 하세요.","할 일에 필요한 모든 것.","단계, 메모, 첨부, 음성, 반복. 쓰지 않을 기능은 없습니다.","단계.","할 일을 작게 나누고 하나씩 완료하세요.","메모.","적어 두고, 체크리스트를 추가하거나, 메모 안에서 바로 아이디어를 스케치하세요.","첨부.","사진, 비디오, 링크, 그림을 해당 할 일과 함께 보관하세요.","음성.","+를 길게 누르고 말하세요. DOTHING이 이름, 날짜, 반복 여부를 알아듣습니다.","반복.","할 일에 날짜와 시간을 정하고 매일, 매주, 매월, 매년 다시 돌아오게 하세요.","잠금 화면.","차단하는 동안 잠금을 풀지 않아도 타이머와 할 일이 보입니다.","4분기 영업 자료 마무리","오늘 오후 2:00","지현 님께 검토 요청","전망 슬라이드 만들기","요약 슬라이드 추가","나","오늘 오전 10:37","수도권 성과로 시작하기. 슬라이드는 12장 이내로.","전망 업데이트","고객 후기 추가","생일 케이크 아이디어","웹사이트","내일 오후 6시에 엄마께 전화","금요일 오후 2시 30분에 릴리스","오전 9시에 디자인 검토","2026년 11월","일","월","화","수","목","금","토","시간","오전 10:47","반복","매일","매주","매월","매년","11월 26일 목요일","앱 8개 차단 중","iPhone Duo를 위해 만들었습니다.","iPhone Duo의 모든 성능을 활용해 더 많이 해내세요.","접기","펼치기","무료로 시작하고, 한 번만 결제하세요.","계정도 구독도 필요 없습니다. 무료로는 진행 중인 할 일 5개, 각각 3단계까지 쓸 수 있습니다. Pro는 제한을 영구히 없애 줍니다. 할 일은 사용자의 iCloud에 보관됩니다.","약관 및 개인정보","쿠키","지원","방문자가 이 사이트를 어떻게 이용하는지 파악하기 위해 Google Analytics 쿠키를 사용합니다.","개인정보 처리방침","거부","동의","App Store에서 DOTHING 다운로드","App Store에서 다운로드","기능","언어"],"zh":["DOTHING — 任务与专注","下载","不给你增加更多事情的待办 App。","没有杂乱。没有瞎忙。只管去做。","在用电脑？扫码下载到你的 iPhone。","添加任务","输入任务，或按住 + 说出来。两个列表：今天和即将到来。结构就这么简单。","屏蔽 App","处理任务时，按住即可屏蔽让你分心的 App。计时器会留在灵动岛和锁定屏幕上。","查看专注","按天和按周查看专注时长，与屏幕使用时间并排显示，还能看到哪些任务占用最多。","共享任务","与家人或同事共享。每个人看到相同的步骤和备注。将两部 iPhone 靠在一起即可移交任务。","轻点即可加入","打开邀请并轻点“加入”。任务会连同步骤、备注和成员一起到达。","小组件","适用于主屏幕、锁定屏幕和待机显示的小组件。让 Siri 添加任务，或为你朗读今天的列表。","任务所需的一切。","步骤、备注、附件、语音和重复。没有你用不上的功能。","步骤。","把任务拆成更小的步骤，逐个勾选完成。","备注。","写下来，添加清单，或直接在备注里画出想法。","附件。","把照片、视频、链接和绘图与所属任务放在一起。","语音。","按住 + 说出来。DOTHING 能听出名称、日期以及是否重复。","重复。","为任务设定日期和时间，让它每天、每周、每月或每年重复出现。","锁定屏幕。","屏蔽期间，无需解锁即可看到计时器和任务。","完成第四季度销售汇报","今天 14:00","发给王丽审阅","做预测那一页","加一页总结","你","今天 10:37","先讲华东区的成绩。控制在 12 页以内。","更新预测","补充客户评价","生日蛋糕灵感","网站","明天下午6点给妈妈打电话","周五下午2点半发布版本","上午9点评审设计","2026年11月","日","一","二","三","四","五","六","时间","10:47","重复","每天","每周","每月","每年","11月26日 星期四","正在屏蔽 8 个 App","为 iPhone Duo 而生。","发挥 iPhone Duo 的全部实力，完成更多。","合上","展开","免费开始，一次付费。","无需账户，无需订阅。免费版可有 5 个进行中的任务，每个 3 个步骤。Pro 永久解除限制。你的任务保存在你自己的 iCloud 中。","条款与隐私","Cookie","获取支持","我们使用 Google Analytics Cookie 来了解访问者如何使用本网站。","隐私政策","拒绝","接受","在 App Store 下载 DOTHING","在 App Store 下载","功能","语言"]};
+      var to = words[lang], from = {};
+      if (!to) { root.classList.remove('swap'); return; }
+      words.keys.forEach(function (k, i) { from[k] = to[i]; });
+      var tidy = function (t) { return t.replace(/\s+/g, ' ').trim(); };
+      var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), node, list = [];
+      while ((node = walk.nextNode())) list.push(node);
+      list.forEach(function (n) {
+        var tag = n.parentNode && n.parentNode.nodeName;
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'OPTION') return;
+        var was = n.nodeValue, key = tidy(was);
+        if (!key || from[key] === undefined) return;
+        // A space that stood before or after the words stays where it was, except in
+        // Japanese and Chinese, which put none between sentences.
+        var gap = lang === 'ja' || lang === 'zh' ? '' : ' ';
+        n.nodeValue = (/^\s/.test(was) ? gap : '') + from[key] + (/\s$/.test(was) ? gap : '');
+      });
+      ['aria-label', 'alt'].forEach(function (name) {
+        Array.prototype.forEach.call(document.querySelectorAll('[' + name + ']'), function (el) {
+          var key = tidy(el.getAttribute(name));
+          if (from[key] !== undefined) el.setAttribute(name, from[key]);
+        });
+      });
+      if (from[document.title] !== undefined) document.title = from[document.title];
+      root.classList.remove('swap');
+    })();
+  </script>
 
   <script>
     (function () {
@@ -1414,7 +1502,8 @@
       var dark = window.matchMedia('(prefers-color-scheme: dark)');
       function load(v) {
         var names = v.dataset.clips.split(' ');
-        v.src = 'clips/' + names[v.turn % names.length] + (dark.matches ? '-dark' : '-light') + '.mp4';
+        // English clips are in clips/, the other languages' in clips/fr/, clips/ja/ and so on.
+        v.src = 'clips/' + (window.LANG && window.LANG !== 'en' ? window.LANG + '/' : '') + names[v.turn % names.length] + (dark.matches ? '-dark' : '-light') + '.mp4';
       }
       function play(v) {
         if (!v.getAttribute('src')) load(v);
@@ -1545,18 +1634,20 @@
         pen.globalAlpha = 1;
         glass.duo.map.needsUpdate = true;
       }
+      // The folder of the visitor's language inside shots/ ('' for English).
+      const HERE = window.LANG && window.LANG !== 'en' ? window.LANG + '/' : '';
       const look = () => (dark.matches ? '-dark' : '-light') + '.jpg';
       const paint = () => Promise.all(Object.keys(glass).map(async (name) => {
         let t;
         if (name === 'duo') {
-          const img = await new THREE.ImageLoader().loadAsync('shots/duo' + look());
+          const img = await new THREE.ImageLoader().loadAsync('shots/' + HERE + 'duo' + look());
           pane.width = veil.height = 0;
           pane.width = img.width; pane.height = img.height;
           veil.width = img.width / 2; veil.height = img.height;
           sharp = img; hazy = [haze(img, 64), haze(img, 16)]; focus = -1;
           t = new THREE.CanvasTexture(pane);
         } else {
-          t = await new THREE.TextureLoader().loadAsync('shots/' + name + look());
+          t = await new THREE.TextureLoader().loadAsync('shots/' + HERE + name + look());
         }
         t.flipY = false;
         t.colorSpace = THREE.SRGBColorSpace;
@@ -1688,10 +1779,17 @@
         return v;
       });
       const loader = new THREE.TextureLoader();
+      // The folder of the visitor's language inside shots/ ('' for English).
+      const HERE = window.LANG && window.LANG !== 'en' ? window.LANG + '/' : '';
       function still(v) {
         // The phone under the headline is the biggest the phone gets, so it has a
         // bigger picture of its own (shots/home-hd-…, 1100 wide) than the page's 780.
-        const src = v.words ? v.img.currentSrc || v.img.src : 'shots/home-hd-' + (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') + '.jpg';
+        // In another language every still has its own picture in that language's folder:
+        // a feature's is its clip's opening, named after the clip.
+        const tint = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        const src = v.words
+          ? (HERE ? 'shots/' + HERE + v.video.dataset.clips.split(' ')[0] + '-' + tint + '.jpg' : v.img.currentSrc || v.img.src)
+          : 'shots/' + HERE + 'home-hd-' + tint + '.jpg';
         if (!src || src === v.src) return;
         v.src = src;
         loader.load(src, (t) => { if (v.src === src) { v.still = ready(t); wake(); } });
