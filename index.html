@@ -376,7 +376,7 @@
     #deck .dots { display: none; }
     /* Narrow: the heading in view over the phone, its paragraph and a row of dots under it. */
     @media (max-width: 699px) {
-      .staged #deck { flex-direction: column; justify-content: space-between; padding: 84px 24px calc(max(4.2vh, 26px) + env(safe-area-inset-bottom)); }
+      .staged #deck { flex-direction: column; justify-content: space-between; padding: 84px 24px calc(max(4.2vh, 26px) + env(safe-area-inset-bottom) + var(--lift, 0px)); }
       /* Each feature is exactly one window, with the phone's place at its middle and
          its own (unseen) words lifted out of the way: the panel is a window tall
          too, so it arrives and leaves edge to edge with the first and last feature
@@ -829,6 +829,12 @@
     @media (prefers-color-scheme: dark) {
       .consent { --card: #1C1C1E; --quiet: #3A3A3C; }
     }
+    /* Narrow: a slimmer card, since the features' panel makes room above it. */
+    @media (max-width: 699px) {
+      .consent { gap: 10px 8px; padding: 14px 12px 12px; border-radius: 22px; }
+      .consent p { font-size: 14px; line-height: 1.35; }
+      .consent button { padding: 10px 16px; font-size: 14px; }
+    }
 
     /* Narrow: the words over their screen, one under another. */
     @media (max-width: 919px) {
@@ -1268,13 +1274,21 @@
         gtag('js', new Date());
         gtag('config', 'G-5E3XPWFTD4');
       }
+      // While the card shows, the page is told how tall it stands (--lift), so that on a
+      // narrow window the features' words and dots can sit above it, not under it.
+      function lift() {
+        document.documentElement.style.setProperty('--lift', box.hidden ? '0px' : (box.offsetHeight + 12) + 'px');
+        window.dispatchEvent(new Event('resize'));
+      }
       var choice = read();
       if (choice === 'yes') count();
       else if (choice !== 'no') box.hidden = false;
-      box.querySelector('.yes').onclick = function () { write('yes'); box.hidden = true; count(); };
+      box.querySelector('.yes').onclick = function () { write('yes'); box.hidden = true; lift(); count(); };
       // A no after a yes: nothing more is sent from the next page load on.
-      box.querySelector('.no').onclick = function () { write('no'); box.hidden = true; };
-      document.getElementById('consent-again').onclick = function () { box.hidden = false; };
+      box.querySelector('.no').onclick = function () { write('no'); box.hidden = true; lift(); };
+      document.getElementById('consent-again').onclick = function () { box.hidden = false; lift(); };
+      lift();
+      window.addEventListener('load', lift);
 
       // The first screen's depth: tell it how far the page has scrolled, while it's in view.
       var hero = document.getElementById('hero');
