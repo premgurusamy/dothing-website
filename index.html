@@ -47,7 +47,9 @@
       :root { --bg: #000000; --text: #FFFFFF; --dot: rgba(255, 255, 255, 0.125); --tile: #1C1C1E; }
     }
 
-    html { overflow-x: clip; }
+    /* Nothing may make the page wider than its window: an iPhone would then let it
+       be dragged sideways and leave it sitting off-centre. */
+    html, body { overflow-x: clip; }
 
     body {
       /* The whole page on the app's dotted paper (DotGrid in the app): 2-point dots,
@@ -95,6 +97,13 @@
     .bar .go svg { display: block; width: 18px; height: 18px; margin-top: -2px; }
     .bar .go { display: flex; align-items: center; gap: 8px; margin-left: auto; padding: 12px 22px 12px 18px; border-radius: 14px; background: var(--text); color: var(--bg); font-size: 16px; transition: opacity 0.2s ease; }
     .bar .go:hover { opacity: 0.8; }
+    /* No bar on a phone: the App Store badge is already on the first screen, and the
+       room goes to the page. The first screen starts higher to match. */
+    @media (max-width: 699px) {
+      .bar { display: none; }
+      /* And the headline is bigger there: four fifths of the window's width. */
+      .hero { --W: min(81vw, calc(var(--vh) * 87.75)); padding-top: calc(clamp(40px, 8vh, 72px) + env(safe-area-inset-top)); }
+    }
     .headline {
       position: relative;
       z-index: 1;
@@ -151,6 +160,9 @@
       justify-content: center;
       margin: clamp(36px, 5vw, 72px) auto 0;
     }
+    /* On a phone it is most of the window's width (it was sized for three side by
+       side): it runs off the foot of the first screen, and the page scrolls to the rest of it. */
+    @media (max-width: 699px) { .trio { --c: 81vw; } }
     .trio .phone { flex: none; width: calc(0.88 * var(--c)); margin: calc(0.17 * var(--c)) 0 0; }
     /* The middle one overlaps its neighbours a little (the bezel picture has a thin
        clear edge, so 0.08 here shows as about half that). */
@@ -209,6 +221,8 @@
       max-width: 1120px;
       margin: 0 auto;
       padding: clamp(48px, 9vw, 120px) clamp(24px, 6vw, 64px) 0;
+      /* The Duo's canvas is wider than its column: cut at this box, not at the window. */
+      overflow-x: clip;
     }
 
     .feature {
@@ -229,7 +243,9 @@
       letter-spacing: -0.02em;
     }
     .feature p, .last p {
-      margin-top: 18px;
+      margin-top: 10px;
+      /* Even lines: never one word left alone on the last. */
+      text-wrap: balance;
       max-width: 26em;
       font-size: clamp(17px, 1.6vw, 21px);
       line-height: 1.4;
@@ -298,17 +314,25 @@
       clip. The phones in the page then only mark its places (.staged hides
       them), and each feature is a window tall so the phone can rest in it.
     */
-    #stage {
+    /* The canvas lives in a frame the size of the window, which cuts off whatever
+       of it reaches past the window's edge (it is drawn wider than the phone). */
+    #frame {
       position: fixed;
-      left: 0;
-      top: 0;
+      inset: 0;
       z-index: 0;
       display: none;
-      transform-origin: 0 0;
+      overflow: hidden;
       pointer-events: none;
+    }
+    .staged #frame { display: block; }
+    #stage {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: block;
+      transform-origin: 0 0;
       will-change: transform;
     }
-    .staged #stage { display: block; }
     .staged .trio .phone, .staged .feature:not(.wide) .phone { opacity: 0; }
     .staged .feature:not(.wide) { min-height: 100vh; }
     /*
@@ -374,9 +398,9 @@
     }
     #deck .says p.on { opacity: 1; }
     #deck .dots { display: none; }
-    /* Narrow: the heading in view over the phone, its paragraph and a row of dots under it. */
+    /* Narrow: the phone, then the heading in view, its paragraph and a row of dots under it. */
     @media (max-width: 699px) {
-      .staged #deck { flex-direction: column; justify-content: space-between; padding: 84px 24px calc(max(4.2vh, 26px) + env(safe-area-inset-bottom) + var(--lift, 0px)); }
+      .staged #deck { flex-direction: column; justify-content: space-between; padding: calc(max(4.5vh, 28px) + env(safe-area-inset-top)) 24px calc(12px + env(safe-area-inset-bottom) + var(--lift, 0px)); }
       /* Each feature is exactly one window, with the phone's place at its middle and
          its own (unseen) words lifted out of the way: the panel is a window tall
          too, so it arrives and leaves edge to edge with the first and last feature
@@ -386,15 +410,16 @@
       .staged .feature:not(.wide) .phone { width: auto; height: 54vh; }
       /* The titles share one cell, and so do the paragraphs: each stack is as tall as
          its tallest, and the phone takes whatever height is left between them. */
-      #deck ol { display: grid; width: 100%; }
+      /* The title sits right over its paragraph, under the phone, which has the top of the window to itself. */
+      #deck ol { display: grid; width: 100%; margin-top: auto; }
       #deck li { grid-area: 1 / 1; }
       #deck ol button { width: 100%; font-size: clamp(22px, 6.7vw, 30px); font-weight: 600; line-height: 1.08; letter-spacing: -0.02em; text-align: center; opacity: 0; pointer-events: none; }
       #deck ol button[aria-current="true"] { opacity: 1; }
       #deck li > div { display: none; }
-      #deck .says { display: grid; width: 100%; margin-top: auto; text-align: center; }
+      #deck .says { display: grid; width: 100%; margin-top: 10px; text-align: center; }
       #deck .says p { position: static; grid-area: 1 / 1; }
       /* The dots: a small pill. The feature in view is a bar that fills as its clip plays (--p, from the script). */
-      #deck .dots { --rest: color-mix(in srgb, var(--text) 38%, transparent); display: flex; align-self: center; align-items: center; gap: 12px; margin-top: 14px; padding: 11px 16px; border-radius: 999px; background: rgba(134, 134, 139, 0.18); }
+      #deck .dots { --rest: color-mix(in srgb, var(--text) 38%, transparent); display: flex; align-self: center; align-items: center; gap: 12px; margin-top: 12px; padding: 11px 16px; border-radius: 999px; background: rgba(134, 134, 139, 0.18); }
       #deck .dots button { position: relative; width: 8px; height: 8px; border-radius: 999px; background: var(--rest); opacity: 1; transition: width 0.35s ease; }
       #deck .dots button::before { content: ''; position: absolute; inset: -11px -6px; }
       #deck .dots button[aria-current="true"] { width: 44px; background: linear-gradient(to right, var(--text) calc(var(--p, 0) * 100%), var(--rest) 0); }
@@ -504,8 +529,10 @@
       letter-spacing: -0.02em;
     }
     .inside > p {
+      /* Even lines: never one word left alone on the last. */
+      text-wrap: balance;
       max-width: 30em;
-      margin: 18px auto 0;
+      margin: 10px auto 0;
       font-size: clamp(17px, 1.6vw, 21px);
       font-weight: 500;
       line-height: 1.4;
@@ -735,6 +762,8 @@
       color: var(--grey);
     }
     .card p b { font-weight: inherit; color: var(--text); }
+    /* On a phone the captions are read at arm's length: full reading size. */
+    @media (max-width: 699px) { .card p { font-size: 17px; } }
 
     .last {
       padding: clamp(48px, 8vw, 110px) 0 clamp(56px, 9vw, 120px);
@@ -1041,8 +1070,8 @@
       </div>
     </section>
     <section class="inside" id="more">
-      <h2>There’s more inside.</h2>
-      <p>Small things you’ll find once you start using it.</p>
+      <h2>Everything a task needs.</h2>
+      <p>Steps, notes, attachments, voice and repeats. Nothing you won’t use.</p>
       <div class="cards" id="cards">
         <div class="card">
           <div class="art" role="img" aria-label="A task with three steps, ticked off one by one">
@@ -1204,8 +1233,8 @@
       </div>
     </section>
     <section class="last" id="pricing">
-      <h2>No account. Pay once.</h2>
-      <p>Your tasks sync through your own iCloud. DOTHING is free for up to 5 open tasks, with 3 steps each. Pro removes the limits. No subscription.</p>
+      <h2>Free to start. Pay once.</h2>
+      <p>No account and no subscription. Free gives you 5 open tasks with 3 steps each. Pro removes the limits for good. Your tasks stay in your own iCloud.</p>
       <a class="badge"
          href="https://apps.apple.com/app/dothing-tasks-done/id6761752907"
          target="_blank"
@@ -1602,7 +1631,7 @@
   </script>
 
 
-  <canvas id="stage" aria-hidden="true"></canvas>
+  <div id="frame"><canvas id="stage" aria-hidden="true"></canvas></div>
   <nav id="deck" aria-label="Features"><ol></ol><div class="says" aria-hidden="true"></div><div class="dots"></div></nav>
 
   <!-- The iPhone's model (models/phone.glb), drawn as the one travelling phone
@@ -1747,13 +1776,14 @@
         // Up to three dots to the point, which is what an iPhone's own screen has.
         const ratio = Math.min(3, window.devicePixelRatio || 1);
         // The bar is fixed across the top: the phone rests in the room under it.
-        const under = bar ? bar.getBoundingClientRect().bottom + 4 : 0;
+        // (On a phone the bar is hidden, and has no height.)
+        const under = bar && bar.offsetHeight ? bar.getBoundingClientRect().bottom + 4 : 0;
         const clear = { h: Math.min(tall * 0.86, tall - under - 20), mid: under + (tall - under - 20) / 2 + 2 };
         // On a narrow window the phone is as tall as the room the panel leaves it,
-        // between the foot of the title and the head of the paragraph.
+        // from the top of the panel down to the title over the paragraph.
         let free = null;
         if (!wide.matches) {
-          const from = heads.offsetTop + heads.offsetHeight + 18, to = says.offsetTop - 18;
+          const from = parseFloat(getComputedStyle(deck).paddingTop) || 0, to = heads.offsetTop - 18;
           if (to - from > 160) free = { mid: (from + to) / 2, h: to - from };
         }
         // Where each place is now: its middle, how tall the phone is there, and its lean.
