@@ -57,7 +57,8 @@
       // stand-in screen of 414 x 896 whichever screen is lit, and a page that
       // doesn't fit one: about 951 wide open, 382 or 466 on the cover (measured in
       // the iPhone Duo simulator, iOS 27.2, 28 Nov 2026). window.DUO is 'open',
-      // 'cover' or null, and follows the fold. Only English has Duo clips so far.
+      // 'cover' or null, and follows the fold. Only the languages in `duoHas` have
+      // Duo clips; in any other a Duo is shown the ordinary iPhone.
       // (?duo=open or ?duo=cover shows either on any device, to look at them.)
       var forced = null;
       try { forced = new URLSearchParams(location.search).get('duo'); } catch (e) {}
@@ -65,7 +66,8 @@
       var isDuo = !!forced || (/iPhone/.test(navigator.platform || '') && screen.width === 414 && screen.height === 896 &&
         (window.innerWidth > 896 || (window.innerWidth < window.innerHeight && window.innerWidth !== 414)));
       function posture() { return forced || (window.innerWidth > window.innerHeight ? 'open' : 'cover'); }
-      window.DUO = isDuo && window.LANG === 'en' ? posture() : null;
+      var duoHas = ['en', 'fr', 'de', 'ja', 'ko', 'zh'];
+      window.DUO = isDuo && duoHas.indexOf(window.LANG) >= 0 ? posture() : null;
       if (window.DUO) {
         root.classList.add('on-duo', 'on-duo-' + window.DUO);
         window.addEventListener('resize', function () {
@@ -1375,10 +1377,11 @@
       function load(v) {
         var names = v.dataset.clips.split(' ');
         // English clips are in clips/, the other languages' in clips/fr/, clips/ja/ and so on.
-        // On an iPhone Duo, the clips recorded on its cover or its open screen (clips/duo/).
+        // On an iPhone Duo, the clips recorded on its cover or its open screen (clips/duo/,
+        // and clips/duo/fr/ and so on, as for the iPhone's).
         var name = names[v.turn % names.length], tint = dark.matches ? '-dark' : '-light';
-        v.src = window.DUO ? 'clips/duo/' + name + '-' + window.DUO + tint + '.mp4'
-          : 'clips/' + (window.LANG && window.LANG !== 'en' ? window.LANG + '/' : '') + name + tint + '.mp4';
+        var here = window.LANG && window.LANG !== 'en' ? window.LANG + '/' : '';
+        v.src = window.DUO ? 'clips/duo/' + here + name + '-' + window.DUO + tint + '.mp4' : 'clips/' + here + name + tint + '.mp4';
       }
       function play(v) {
         if (!v.getAttribute('src')) load(v);
@@ -1709,8 +1712,8 @@
         // Duo's own screen can show (2400 wide open, 1398 on the cover), and each feature's
         // Duo clip's opening (all in shots/duo/).
         const src = DUO
-          ? (v.words ? 'shots/duo/' + v.video.dataset.clips.split(' ')[0] + '-' + window.DUO + '-' + tint + '.jpg'
-            : 'shots/duo/home-' + window.DUO + '-' + tint + '.jpg')
+          ? (v.words ? 'shots/duo/' + HERE + v.video.dataset.clips.split(' ')[0] + '-' + window.DUO + '-' + tint + '.jpg'
+            : 'shots/duo/' + HERE + 'home-' + window.DUO + '-' + tint + '.jpg')
           : v.words
           ? (HERE ? 'shots/' + HERE + v.video.dataset.clips.split(' ')[0] + '-' + tint + '.jpg' : v.img.currentSrc || v.img.src)
           : 'shots/' + HERE + 'home-hd-' + tint + '.jpg';
