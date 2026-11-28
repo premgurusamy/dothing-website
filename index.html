@@ -62,7 +62,6 @@
       --bg: #F0F0F0;
       --text: #000000;
       --grey: #86868B;
-      --dot: rgba(0, 0, 0, 0.125);
       --tile: #FFFFFF;
       --vh: 1vh;
     }
@@ -70,7 +69,7 @@
       :root { --vh: 1svh; }
     }
     @media (prefers-color-scheme: dark) {
-      :root { --bg: #000000; --text: #FFFFFF; --dot: rgba(255, 255, 255, 0.125); --tile: #1C1C1E; }
+      :root { --bg: #000000; --text: #FFFFFF; --tile: #1C1C1E; }
     }
 
     /* Nothing may make the page wider than its window: an iPhone would then let it
@@ -78,9 +77,8 @@
     html, body { overflow-x: clip; }
 
     body {
-      /* The whole page on the app's dotted paper (DotGrid in the app): 2-point dots,
-         20 points apart, an eighth of the text colour, centred across the window. */
-      background: radial-gradient(circle, var(--dot) 1px, transparent 1.25px) 50% 0 / 20px 20px var(--bg);
+      /* The whole page on the app's canvas colour, plain. */
+      background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Helvetica Neue', Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
@@ -92,12 +90,10 @@
     /*
       ── The first screen: a bar, the headline, a line about the app, the App Store
       badge with a code to scan beside it, and under them the phone ──
-      --W is the headline's width, --P the measure the phone is sized from.
+      --P is the measure the phone is sized from.
     */
     .hero {
-      --W: min(72vw, calc(var(--vh) * 78));
       --P: min(88vw, calc(var(--vh) * 95));
-      --k: tan(atan2(var(--W), 1872px));
       /* Room at the top for the bar, which stays fixed over the page. */
       padding: clamp(112px, 15vh, 168px) 0 0;
       text-align: center;
@@ -127,57 +123,23 @@
        room goes to the page. The first screen starts higher to match. */
     @media (max-width: 699px) {
       .bar { display: none; }
-      /* And the headline is bigger there: four fifths of the window's width. */
-      .hero { --W: min(81vw, calc(var(--vh) * 87.75)); padding-top: calc(clamp(40px, 8vh, 72px) + env(safe-area-inset-top)); }
+      .hero { padding-top: calc(clamp(40px, 8vh, 72px) + env(safe-area-inset-top)); }
     }
+    /* The headline: two plain lines, one over the other, sized by the window's width
+       so the longest of the six languages still fits on a phone. */
     .headline {
       position: relative;
       z-index: 1;
-      width: var(--W);
-      height: calc(var(--hr, 0.34) * var(--W));
       margin: 0 auto;
-    }
-
-    /*
-      The headline in one slanted view per line (Prem, 26 Nov 2026): "Less
-      managing" starts tallest at its L and every letter is a little smaller
-      than the one before; "More doing" does the opposite, so the two lines
-      fit together as two wedges. A line is a point at the headline's middle,
-      scaled (--k) from a 1872-wide drawing to the page; its words are one run
-      of 400px letters, and the script at the foot of the page carries that
-      run's box onto its wedge (it has to measure the run first, so the
-      numbers aren't written here). --hr is the headline's height over its
-      width, set by the same script.
-    */
-    .line {
-      position: absolute;
-      left: 50%;
-      top: 0;
-      width: 0;
-      height: 0;
-      transform-origin: 0 0;
-      transform: scale(0.18);
-    }
-    @supports (width: calc(1px * tan(atan2(1px, 1px)))) {
-      .line { transform: scale(var(--k)); }
-    }
-
-    .run {
-      position: absolute;
-      left: 0;
-      top: 0;
-      font-size: 400px;
+      padding: 0 16px;
+      font-size: clamp(34px, 9.5vw, 88px);
       font-weight: 700;
-      line-height: 1;
-      letter-spacing: -10px;
-      white-space: nowrap;
-      transform-origin: 0 0;
-      /* Before the script has placed it: centred, flat, small enough to fit. */
-      transform: translate(-50%, 0) scale(0.6);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
       /* All four words in the one solid text colour: no greys, no fades. */
       color: var(--text);
     }
-    .line.two .run { transform: translate(-50%, 110%) scale(0.6); }
+    .line { display: block; }
 
     /* The phone's place under the button (.phone, further down). --c is its width, sized by the window. */
     .trio {
@@ -360,7 +322,18 @@
       will-change: transform;
     }
     .staged .trio .phone, .staged .feature:not(.wide) .phone { opacity: 0; }
+    /* Unseen, they must not be picked up either: pressing and dragging on one made the
+       browser lift its picture of the phone's frame and carry it under the pointer. */
+    .staged .trio .phone, .staged .feature:not(.wide) .phone { pointer-events: none; }
+    .phone img, .duo img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
     .staged .feature:not(.wide) { min-height: 100vh; }
+    /* A shorter scroll from the headline's phone to the first feature (Prem, 28 Nov
+       2026): the lower half of the phone's unseen place and the features' top
+       padding were empty page to scroll through while the phone waited in the
+       middle. The first feature now starts half a phone and a quarter of a window
+       higher, with no padding: a quarter of a window's scroll is left for the turn. */
+    .staged .trio { margin-bottom: calc(-1.02 * var(--c) - 25vh); }
+    .staged .features { padding-top: 0; }
     /*
       With the travelling phone, the features share one fixed panel (#deck, filled
       by the last script from the features' own headings and paragraphs): every
@@ -426,7 +399,7 @@
     #deck .dots { display: none; }
     /* Narrow: the phone, then the heading in view, its paragraph and a row of dots under it. */
     @media (max-width: 699px) {
-      .staged #deck { flex-direction: column; justify-content: space-between; padding: calc(max(4.5vh, 28px) + env(safe-area-inset-top)) 24px calc(12px + env(safe-area-inset-bottom) + var(--lift, 0px)); }
+      .staged #deck { flex-direction: column; justify-content: space-between; padding: calc(max(4.5vh, 28px) + env(safe-area-inset-top)) 24px calc(12px + env(safe-area-inset-bottom)); }
       /* Each feature is exactly one window, with the phone's place at its middle and
          its own (unseen) words lifted out of the way: the panel is a window tall
          too, so it arrives and leaves edge to edge with the first and last feature
@@ -594,7 +567,7 @@
       overflow: hidden;
       border-radius: clamp(20px, 2.6vw, 32px);
       box-shadow: 0 0 0 1px rgba(134, 134, 139, 0.22);
-      /* No fill of its own: an outline on the page's dotted paper (Prem, 27 Nov 2026). */
+      /* No fill of its own: an outline on the page's plain colour (Prem, 27 Nov 2026). */
       background: none;
       color: rgb(var(--fg));
       font-family: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
@@ -847,56 +820,6 @@
     .base svg { display: block; width: 28px; height: 28px; }
     .base .icon { display: block; width: 48px; height: 48px; }
 
-    /* ── The cookie choice: a small rounded card in the lower left corner, a line over two equal buttons, asked before anything is counted ── */
-    .consent {
-      --card: #FFFFFF;
-      --quiet: #F0F0F0;
-      position: fixed;
-      left: max(16px, env(safe-area-inset-left));
-      bottom: max(16px, env(safe-area-inset-bottom));
-      z-index: 10;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px 8px;
-      width: min(400px, calc(100vw - 32px));
-      padding: 20px 16px 16px;
-      border-radius: 28px;
-      background: var(--card);
-      color: var(--text);
-      box-shadow: 0 0 0 1px rgba(134, 134, 139, 0.18), 0 12px 40px rgba(0, 0, 0, 0.16);
-    }
-    .consent[hidden] { display: none; }
-    .consent p {
-      grid-column: 1 / -1;
-      margin: 0 6px;
-      font-size: 15px;
-      line-height: 1.4;
-    }
-    .consent p a { text-decoration: underline; text-underline-offset: 3px; }
-    .consent button {
-      padding: 13px 20px;
-      border: 0;
-      border-radius: 999px;
-      font: inherit;
-      font-size: 15px;
-      font-weight: 500;
-      cursor: pointer;
-      color: var(--text);
-      background: var(--quiet);
-      transition: opacity 0.2s ease;
-    }
-    .consent button:hover { opacity: 0.75; }
-    .consent .yes { background: var(--text); color: var(--card); }
-    @media (prefers-color-scheme: dark) {
-      .consent { --card: #1C1C1E; --quiet: #3A3A3C; }
-    }
-    /* Narrow: a slimmer card, since the features' panel makes room above it. */
-    @media (max-width: 699px) {
-      .consent { gap: 10px 8px; padding: 14px 12px 12px; border-radius: 22px; }
-      .consent p { font-size: 14px; line-height: 1.35; }
-      .consent button { padding: 10px 16px; font-size: 14px; }
-    }
-
     /* Narrow: the words over their screen, one under another. */
     @media (max-width: 919px) {
       .cards { grid-template-columns: 1fr 1fr; }
@@ -940,8 +863,8 @@
   <main class="hero" id="hero">
 
     <h1 class="headline">
-      <span class="line one"><span class="run">Less managing</span></span>
-      <span class="line two"><span class="run">More doing</span></span>
+      <span class="line one">Less managing.</span>
+      <span class="line two">More doing.</span>
     </h1>
 
     <p class="about"><span>The to-do app that doesn’t give you more to do.</span> <span>No clutter. No busywork. Just doing.</span></p>
@@ -1304,7 +1227,6 @@
 
   <footer class="footer">
     <a href="https://premgurusamy.github.io/dothing/" target="_blank" rel="noopener">Terms &amp; Privacy</a>
-    <button type="button" id="consent-again">Cookies</button>
     <a href="support.html">Get Support</a>
     <select id="lang" aria-label="Language">
       <option value="en">English</option>
@@ -1315,14 +1237,6 @@
       <option value="zh">简体中文</option>
     </select>
   </footer>
-
-  <!-- Google Analytics is loaded only after "Accept" here. -->
-  <div class="consent" id="consent" role="dialog" aria-label="Cookies" hidden>
-    <p>We use Google Analytics cookies to see how visitors use this site.
-       <a href="https://premgurusamy.github.io/dothing/privacy.html" target="_blank" rel="noopener">Privacy Policy</a></p>
-    <button type="button" class="no">Decline</button>
-    <button type="button" class="yes">Accept</button>
-  </div>
 
   <!-- The page's words in the other five languages, each list in the order of `keys`
        (the English as it stands on the page). The script finds each piece of English
@@ -1344,7 +1258,7 @@
         };
       }
       if (lang === 'en') return;
-      var words = {"keys":["DOTHING — Tasks & Focus","Download","The to-do app that doesn’t give you more to do.","No clutter. No busywork. Just doing.","On a computer? Scan to get it on your iPhone.","Add a task","Type a task, or hold + and say it. Two lists, Today and Upcoming. That’s the whole structure.","Block apps","Hold to block distracting apps while you work on a task. The timer stays in the Dynamic Island and on the Lock Screen.","See your focus","Your focused hours by day and by week, beside your Screen Time, and the tasks that got the most of them.","Share a task","Share with family or coworkers. Everyone sees the same steps and notes. Hold two iPhones together to hand a task over.","Join in a tap","Open the invitation and tap Join. The task arrives with its steps, notes and people.","Widgets","Widgets for the Home Screen, Lock Screen and StandBy. Ask Siri to add a task or read you today’s list.","Everything a task needs.","Steps, notes, attachments, voice and repeats. Nothing you won’t use.","Steps.","Break a task into smaller ones and tick them off one at a time.","Notes.","Write it down, add a checklist, or sketch the idea right in the note.","Attachments.","Keep photos, videos, links and drawings with the task they belong to.","Voice.","Hold + and say it. DOTHING hears the name, the date and whether it repeats.","Repeats.","Give a task a date and time, and let it come back daily, weekly, monthly or yearly.","Lock Screen.","While you’re blocking, the timer and your task stay in view without unlocking.","Finish Q4 sales deck","Today, 2:00 PM","Send to Dana for review","Build the forecast slide","Add the summary slide","You","Today, 10:37 AM","Lead with the West region win. Keep it to 12 slides.","Update the forecast","Add customer quotes","Birthday cake ideas","Website","Call Mom tomorrow at 6 pm","Ship the release Friday at 2:30 pm","Review the design at 9 AM","November 2026","SUN","MON","TUE","WED","THU","FRI","SAT","Time","10:47 AM","Repeat","Daily","Weekly","Monthly","Yearly","Thursday, November 26","blocking 8 apps","Made for iPhone Duo.","Use the full power of iPhone Duo to get more done.","Cover","Open","Free to start. Pay once.","No account and no subscription. Free gives you 5 open tasks with 3 steps each. Pro removes the limits for good. Your tasks stay in your own iCloud.","Terms & Privacy","Cookies","Get Support","We use Google Analytics cookies to see how visitors use this site.","Privacy Policy","Decline","Accept","Download DOTHING on the App Store","Download on the App Store","Features","Language"],"fr":["DOTHING — Tâches et concentration","Télécharger","L’app de tâches qui ne vous donne pas plus à faire.","Rien de superflu. Rien d’inutile. Juste faire.","Sur ordinateur ? Scannez pour l’obtenir sur votre iPhone.","Ajouter une tâche","Tapez une tâche, ou maintenez + et dites-la. Deux listes, Aujourd’hui et À venir. C’est toute la structure.","Bloquer des apps","Maintenez pour bloquer les apps qui vous distraient pendant que vous travaillez sur une tâche. Le minuteur reste dans la Dynamic Island et sur l’écran verrouillé.","Voir sa concentration","Vos heures de concentration par jour et par semaine, à côté de votre Temps d’écran, et les tâches qui en ont reçu le plus.","Partager une tâche","Partagez avec la famille ou des collègues. Tout le monde voit les mêmes étapes et les mêmes notes. Rapprochez deux iPhone pour transmettre une tâche.","Rejoindre en un geste","Ouvrez l’invitation et touchez Rejoindre. La tâche arrive avec ses étapes, ses notes et ses participants.","Widgets","Des widgets pour l’écran d’accueil, l’écran verrouillé et le mode En veille. Demandez à Siri d’ajouter une tâche ou de vous lire la liste du jour.","Tout ce qu’il faut à une tâche.","Étapes, notes, pièces jointes, voix et répétitions. Rien que vous n’utiliserez pas.","Étapes.","Divisez une tâche en plus petites et cochez-les une à une.","Notes.","Écrivez, ajoutez une liste à cocher ou esquissez l’idée directement dans la note.","Pièces jointes.","Gardez photos, vidéos, liens et dessins avec la tâche concernée.","Voix.","Maintenez + et dites-la. DOTHING entend le nom, la date et si elle se répète.","Répétitions.","Donnez une date et une heure à une tâche, et faites-la revenir chaque jour, semaine, mois ou année.","Écran verrouillé.","Pendant le blocage, le minuteur et votre tâche restent visibles sans déverrouiller.","Finir la présentation T4","Aujourd’hui, 14:00","Envoyer à Dana pour relecture","Préparer la diapo des prévisions","Ajouter la diapo de synthèse","Vous","Aujourd’hui, 10:37","Commencer par le succès de la région Ouest. 12 diapos maximum.","Mettre à jour les prévisions","Ajouter des citations clients","Idées de gâteau","Site web","Appeler Maman demain à 18 h","Livrer la version vendredi à 14 h 30","Revoir la maquette à 9 h","novembre 2026","DIM","LUN","MAR","MER","JEU","VEN","SAM","Heure","10:47","Répéter","Tous les jours","Toutes les semaines","Tous les mois","Tous les ans","jeudi 26 novembre","blocage de 8 apps","Conçu pour l’iPhone Duo.","Profitez de toute la puissance de l’iPhone Duo pour en faire plus.","Fermé","Ouvert","Gratuit pour commencer. Un seul paiement.","Pas de compte, pas d’abonnement. La version gratuite offre 5 tâches ouvertes, avec 3 étapes chacune. Pro supprime les limites pour de bon. Vos tâches restent dans votre propre iCloud.","Conditions et confidentialité","Cookies","Assistance","Nous utilisons les cookies de Google Analytics pour voir comment les visiteurs utilisent ce site.","Politique de confidentialité","Refuser","Accepter","Télécharger DOTHING dans l’App Store","Télécharger dans l’App Store","Fonctionnalités","Langue"],"de":["DOTHING — Aufgaben & Fokus","Laden","Die To-do-App, die dir nicht noch mehr zu tun gibt.","Kein Durcheinander. Keine Fleißarbeit. Einfach machen.","Am Computer? Scannen und aufs iPhone laden.","Aufgabe hinzufügen","Tippe eine Aufgabe ein oder halte + und sag sie. Zwei Listen, Heute und Demnächst. Das ist die ganze Struktur.","Apps blockieren","Halte, um ablenkende Apps zu blockieren, während du an einer Aufgabe arbeitest. Der Timer bleibt in der Dynamic Island und auf dem Sperrbildschirm.","Fokus sehen","Deine Fokusstunden pro Tag und pro Woche, neben deiner Bildschirmzeit, und die Aufgaben, die am meisten davon bekommen haben.","Aufgabe teilen","Teile mit Familie oder Kollegen. Alle sehen dieselben Schritte und Notizen. Halte zwei iPhones aneinander, um eine Aufgabe zu übergeben.","Mit einem Tipp beitreten","Öffne die Einladung und tippe auf Beitreten. Die Aufgabe kommt mit ihren Schritten, Notizen und Personen an.","Widgets","Widgets für Home-Bildschirm, Sperrbildschirm und Standby. Bitte Siri, eine Aufgabe hinzuzufügen oder dir die heutige Liste vorzulesen.","Alles, was eine Aufgabe braucht.","Schritte, Notizen, Anhänge, Sprache und Wiederholungen. Nichts, was du nicht nutzt.","Schritte.","Teile eine Aufgabe in kleinere auf und hake sie nacheinander ab.","Notizen.","Schreib es auf, füge eine Checkliste hinzu oder skizziere die Idee direkt in der Notiz.","Anhänge.","Behalte Fotos, Videos, Links und Zeichnungen bei der Aufgabe, zu der sie gehören.","Sprache.","Halte + und sag es. DOTHING versteht den Namen, das Datum und ob sie sich wiederholt.","Wiederholungen.","Gib einer Aufgabe Datum und Uhrzeit und lass sie täglich, wöchentlich, monatlich oder jährlich wiederkommen.","Sperrbildschirm.","Während du blockierst, bleiben Timer und Aufgabe sichtbar, ohne zu entsperren.","Q4-Präsentation fertigstellen","Heute, 14:00","An Jana zur Durchsicht schicken","Prognose-Folie bauen","Fazit-Folie ergänzen","Du","Heute, 10:37","Mit dem Erfolg in Region West starten. Maximal 12 Folien.","Prognose aktualisieren","Kundenstimmen ergänzen","Ideen für die Torte","Website","Mama morgen um 18 Uhr anrufen","Release am Freitag um 14:30 ausliefern","Design um 9 Uhr prüfen","November 2026","SO","MO","DI","MI","DO","FR","SA","Uhrzeit","10:47","Wiederholen","Täglich","Wöchentlich","Monatlich","Jährlich","Donnerstag, 26. November","8 Apps blockiert","Gemacht für das iPhone Duo.","Nutze die volle Stärke des iPhone Duo, um mehr zu schaffen.","Zu","Offen","Kostenlos starten. Einmal zahlen.","Kein Konto und kein Abo. Kostenlos gibt es 5 offene Aufgaben mit je 3 Schritten. Pro hebt die Grenzen dauerhaft auf. Deine Aufgaben bleiben in deiner eigenen iCloud.","AGB & Datenschutz","Cookies","Support","Wir verwenden Cookies von Google Analytics, um zu sehen, wie Besucher diese Website nutzen.","Datenschutzerklärung","Ablehnen","Akzeptieren","DOTHING im App Store laden","Laden im App Store","Funktionen","Sprache"],"ja":["DOTHING — タスクと集中","ダウンロード","やることを増やさないToDoアプリ。","ごちゃごちゃなし。余計な作業なし。ただ、やるだけ。","パソコンでご覧ですか？読み取ってiPhoneで入手。","タスクを追加","タスクを入力するか、＋を長押しして話すだけ。リストは「今日」と「今後」の2つ。構造はそれだけです。","アプリをブロック","タスクに取り組む間、長押しで気が散るアプリをブロック。タイマーはDynamic Islandとロック画面に表示されます。","集中を見る","日ごと・週ごとの集中時間をスクリーンタイムと並べて表示。いちばん時間を使ったタスクもわかります。","タスクを共有","家族や同僚と共有。全員が同じステップとメモを見られます。2台のiPhoneを近づけてタスクを渡せます。","タップで参加","招待を開いて「参加」をタップ。タスクがステップ、メモ、メンバーと一緒に届きます。","ウィジェット","ホーム画面、ロック画面、スタンバイ用のウィジェット。Siriに頼んでタスクを追加したり、今日のリストを読み上げてもらえます。","タスクに必要なものすべて。","ステップ、メモ、添付、音声、繰り返し。使わないものはありません。","ステップ。","タスクを小さく分けて、ひとつずつチェック。","メモ。","書き留める、チェックリストを足す、メモの中でアイデアをスケッチする。","添付。","写真、ビデオ、リンク、スケッチを、そのタスクと一緒に。","音声。","＋を長押しして話すだけ。DOTHINGが名前、日付、繰り返しを聞き取ります。","繰り返し。","タスクに日時を設定して、毎日・毎週・毎月・毎年、繰り返せます。","ロック画面。","ブロック中は、ロックを解除しなくてもタイマーとタスクが見えます。","Q4の営業資料を仕上げる","今日 14:00","田中さんにレビューを依頼","見通しのスライドを作る","まとめのスライドを追加","自分","今日 10:37","関西エリアの成功事例から始める。スライドは12枚まで。","見通しを更新","お客様の声を追加","ケーキのアイデア","ウェブサイト","明日18時にお母さんに電話","金曜14時30分にリリース","9時にデザインを確認","2026年11月","日","月","火","水","木","金","土","時刻","10:47","繰り返し","毎日","毎週","毎月","毎年","11月26日 木曜日","8個のアプリをブロック中","iPhone Duoのために。","iPhone Duoの力をすべて使って、もっと進めよう。","閉じる","開く","無料で始めて、支払いは一度だけ。","アカウントもサブスクリプションも不要。無料では未完了のタスクを5件、それぞれ3ステップまで。Proなら制限がずっとなくなります。タスクはあなた自身のiCloudに保存されます。","利用規約とプライバシー","Cookie","サポート","このサイトの利用状況を把握するため、Google AnalyticsのCookieを使用しています。","プライバシーポリシー","拒否","同意する","App StoreでDOTHINGをダウンロード","App Storeからダウンロード","機能","言語"],"ko":["DOTHING — 할 일과 집중","다운로드","할 일을 더 늘리지 않는 할 일 앱.","복잡함 없이. 잡무 없이. 그냥 하기.","컴퓨터로 보고 계신가요? 스캔해서 iPhone에 받으세요.","할 일 추가","할 일을 입력하거나 +를 길게 누르고 말하세요. 목록은 오늘과 예정, 두 가지뿐입니다. 구조는 그게 전부예요.","앱 차단","할 일에 집중하는 동안 길게 눌러 방해되는 앱을 차단하세요. 타이머는 Dynamic Island와 잠금 화면에 계속 표시됩니다.","집중 확인","일별, 주별 집중 시간을 스크린 타임과 나란히 보여 주고, 가장 많은 시간을 쓴 할 일도 알려 줍니다.","할 일 공유","가족이나 동료와 공유하세요. 모두가 같은 단계와 메모를 봅니다. iPhone 두 대를 가까이 대면 할 일을 넘겨줄 수 있습니다.","탭 한 번으로 참여","초대를 열고 참여를 탭하세요. 할 일이 단계, 메모, 참여자와 함께 도착합니다.","위젯","홈 화면, 잠금 화면, 스탠바이용 위젯. Siri에게 할 일을 추가하거나 오늘 목록을 읽어 달라고 하세요.","할 일에 필요한 모든 것.","단계, 메모, 첨부, 음성, 반복. 쓰지 않을 기능은 없습니다.","단계.","할 일을 작게 나누고 하나씩 완료하세요.","메모.","적어 두고, 체크리스트를 추가하거나, 메모 안에서 바로 아이디어를 스케치하세요.","첨부.","사진, 비디오, 링크, 그림을 해당 할 일과 함께 보관하세요.","음성.","+를 길게 누르고 말하세요. DOTHING이 이름, 날짜, 반복 여부를 알아듣습니다.","반복.","할 일에 날짜와 시간을 정하고 매일, 매주, 매월, 매년 다시 돌아오게 하세요.","잠금 화면.","차단하는 동안 잠금을 풀지 않아도 타이머와 할 일이 보입니다.","4분기 영업 자료 마무리","오늘 오후 2:00","지현 님께 검토 요청","전망 슬라이드 만들기","요약 슬라이드 추가","나","오늘 오전 10:37","수도권 성과로 시작하기. 슬라이드는 12장 이내로.","전망 업데이트","고객 후기 추가","생일 케이크 아이디어","웹사이트","내일 오후 6시에 엄마께 전화","금요일 오후 2시 30분에 릴리스","오전 9시에 디자인 검토","2026년 11월","일","월","화","수","목","금","토","시간","오전 10:47","반복","매일","매주","매월","매년","11월 26일 목요일","앱 8개 차단 중","iPhone Duo를 위해 만들었습니다.","iPhone Duo의 모든 성능을 활용해 더 많이 해내세요.","접기","펼치기","무료로 시작하고, 한 번만 결제하세요.","계정도 구독도 필요 없습니다. 무료로는 진행 중인 할 일 5개, 각각 3단계까지 쓸 수 있습니다. Pro는 제한을 영구히 없애 줍니다. 할 일은 사용자의 iCloud에 보관됩니다.","약관 및 개인정보","쿠키","지원","방문자가 이 사이트를 어떻게 이용하는지 파악하기 위해 Google Analytics 쿠키를 사용합니다.","개인정보 처리방침","거부","동의","App Store에서 DOTHING 다운로드","App Store에서 다운로드","기능","언어"],"zh":["DOTHING — 任务与专注","下载","不给你增加更多事情的待办 App。","没有杂乱。没有瞎忙。只管去做。","在用电脑？扫码下载到你的 iPhone。","添加任务","输入任务，或按住 + 说出来。两个列表：今天和即将到来。结构就这么简单。","屏蔽 App","处理任务时，按住即可屏蔽让你分心的 App。计时器会留在灵动岛和锁定屏幕上。","查看专注","按天和按周查看专注时长，与屏幕使用时间并排显示，还能看到哪些任务占用最多。","共享任务","与家人或同事共享。每个人看到相同的步骤和备注。将两部 iPhone 靠在一起即可移交任务。","轻点即可加入","打开邀请并轻点“加入”。任务会连同步骤、备注和成员一起到达。","小组件","适用于主屏幕、锁定屏幕和待机显示的小组件。让 Siri 添加任务，或为你朗读今天的列表。","任务所需的一切。","步骤、备注、附件、语音和重复。没有你用不上的功能。","步骤。","把任务拆成更小的步骤，逐个勾选完成。","备注。","写下来，添加清单，或直接在备注里画出想法。","附件。","把照片、视频、链接和绘图与所属任务放在一起。","语音。","按住 + 说出来。DOTHING 能听出名称、日期以及是否重复。","重复。","为任务设定日期和时间，让它每天、每周、每月或每年重复出现。","锁定屏幕。","屏蔽期间，无需解锁即可看到计时器和任务。","完成第四季度销售汇报","今天 14:00","发给王丽审阅","做预测那一页","加一页总结","你","今天 10:37","先讲华东区的成绩。控制在 12 页以内。","更新预测","补充客户评价","生日蛋糕灵感","网站","明天下午6点给妈妈打电话","周五下午2点半发布版本","上午9点评审设计","2026年11月","日","一","二","三","四","五","六","时间","10:47","重复","每天","每周","每月","每年","11月26日 星期四","正在屏蔽 8 个 App","为 iPhone Duo 而生。","发挥 iPhone Duo 的全部实力，完成更多。","合上","展开","免费开始，一次付费。","无需账户，无需订阅。免费版可有 5 个进行中的任务，每个 3 个步骤。Pro 永久解除限制。你的任务保存在你自己的 iCloud 中。","条款与隐私","Cookie","获取支持","我们使用 Google Analytics Cookie 来了解访问者如何使用本网站。","隐私政策","拒绝","接受","在 App Store 下载 DOTHING","在 App Store 下载","功能","语言"]};
+      var words = {"keys":["DOTHING — Tasks & Focus","Download","The to-do app that doesn’t give you more to do.","No clutter. No busywork. Just doing.","On a computer? Scan to get it on your iPhone.","Add a task","Type a task, or hold + and say it. Two lists, Today and Upcoming. That’s the whole structure.","Block apps","Hold to block distracting apps while you work on a task. The timer stays in the Dynamic Island and on the Lock Screen.","See your focus","Your focused hours by day and by week, beside your Screen Time, and the tasks that got the most of them.","Share a task","Share with family or coworkers. Everyone sees the same steps and notes. Hold two iPhones together to hand a task over.","Join in a tap","Open the invitation and tap Join. The task arrives with its steps, notes and people.","Widgets","Widgets for the Home Screen, Lock Screen and StandBy. Ask Siri to add a task or read you today’s list.","Everything a task needs.","Steps, notes, attachments, voice and repeats. Nothing you won’t use.","Steps.","Break a task into smaller ones and tick them off one at a time.","Notes.","Write it down, add a checklist, or sketch the idea right in the note.","Attachments.","Keep photos, videos, links and drawings with the task they belong to.","Voice.","Hold + and say it. DOTHING hears the name, the date and whether it repeats.","Repeats.","Give a task a date and time, and let it come back daily, weekly, monthly or yearly.","Lock Screen.","While you’re blocking, the timer and your task stay in view without unlocking.","Finish Q4 sales deck","Today, 2:00 PM","Send to Dana for review","Build the forecast slide","Add the summary slide","You","Today, 10:37 AM","Lead with the West region win. Keep it to 12 slides.","Update the forecast","Add customer quotes","Birthday cake ideas","Website","Call Mom tomorrow at 6 pm","Ship the release Friday at 2:30 pm","Review the design at 9 AM","November 2026","SUN","MON","TUE","WED","THU","FRI","SAT","Time","10:47 AM","Repeat","Daily","Weekly","Monthly","Yearly","Thursday, November 26","blocking 8 apps","Made for iPhone Duo.","Use the full power of iPhone Duo to get more done.","Cover","Open","Free to start. Pay once.","No account and no subscription. Free gives you 5 open tasks with 3 steps each. Pro removes the limits for good. Your tasks stay in your own iCloud.","Terms & Privacy","Get Support","Download DOTHING on the App Store","Download on the App Store","Features","Language","Less managing.","More doing."],"fr":["DOTHING — Tâches et concentration","Télécharger","L’app de tâches qui ne vous donne pas plus à faire.","Rien de superflu. Rien d’inutile. Juste faire.","Sur ordinateur ? Scannez pour l’obtenir sur votre iPhone.","Ajouter une tâche","Tapez une tâche, ou maintenez + et dites-la. Deux listes, Aujourd’hui et À venir. C’est toute la structure.","Bloquer des apps","Maintenez pour bloquer les apps qui vous distraient pendant que vous travaillez sur une tâche. Le minuteur reste dans la Dynamic Island et sur l’écran verrouillé.","Voir sa concentration","Vos heures de concentration par jour et par semaine, à côté de votre Temps d’écran, et les tâches qui en ont reçu le plus.","Partager une tâche","Partagez avec la famille ou des collègues. Tout le monde voit les mêmes étapes et les mêmes notes. Rapprochez deux iPhone pour transmettre une tâche.","Rejoindre en un geste","Ouvrez l’invitation et touchez Rejoindre. La tâche arrive avec ses étapes, ses notes et ses participants.","Widgets","Des widgets pour l’écran d’accueil, l’écran verrouillé et le mode En veille. Demandez à Siri d’ajouter une tâche ou de vous lire la liste du jour.","Tout ce qu’il faut à une tâche.","Étapes, notes, pièces jointes, voix et répétitions. Rien que vous n’utiliserez pas.","Étapes.","Divisez une tâche en plus petites et cochez-les une à une.","Notes.","Écrivez, ajoutez une liste à cocher ou esquissez l’idée directement dans la note.","Pièces jointes.","Gardez photos, vidéos, liens et dessins avec la tâche concernée.","Voix.","Maintenez + et dites-la. DOTHING entend le nom, la date et si elle se répète.","Répétitions.","Donnez une date et une heure à une tâche, et faites-la revenir chaque jour, semaine, mois ou année.","Écran verrouillé.","Pendant le blocage, le minuteur et votre tâche restent visibles sans déverrouiller.","Finir la présentation T4","Aujourd’hui, 14:00","Envoyer à Dana pour relecture","Préparer la diapo des prévisions","Ajouter la diapo de synthèse","Vous","Aujourd’hui, 10:37","Commencer par le succès de la région Ouest. 12 diapos maximum.","Mettre à jour les prévisions","Ajouter des citations clients","Idées de gâteau","Site web","Appeler Maman demain à 18 h","Livrer la version vendredi à 14 h 30","Revoir la maquette à 9 h","novembre 2026","DIM","LUN","MAR","MER","JEU","VEN","SAM","Heure","10:47","Répéter","Tous les jours","Toutes les semaines","Tous les mois","Tous les ans","jeudi 26 novembre","blocage de 8 apps","Conçu pour l’iPhone Duo.","Profitez de toute la puissance de l’iPhone Duo pour en faire plus.","Fermé","Ouvert","Gratuit pour commencer. Un seul paiement.","Pas de compte, pas d’abonnement. La version gratuite offre 5 tâches ouvertes, avec 3 étapes chacune. Pro supprime les limites pour de bon. Vos tâches restent dans votre propre iCloud.","Conditions et confidentialité","Assistance","Télécharger DOTHING dans l’App Store","Télécharger dans l’App Store","Fonctionnalités","Langue","Moins de gestion.","Plus d’action."],"de":["DOTHING — Aufgaben & Fokus","Laden","Die To-do-App, die dir nicht noch mehr zu tun gibt.","Kein Durcheinander. Keine Fleißarbeit. Einfach machen.","Am Computer? Scannen und aufs iPhone laden.","Aufgabe hinzufügen","Tippe eine Aufgabe ein oder halte + und sag sie. Zwei Listen, Heute und Demnächst. Das ist die ganze Struktur.","Apps blockieren","Halte, um ablenkende Apps zu blockieren, während du an einer Aufgabe arbeitest. Der Timer bleibt in der Dynamic Island und auf dem Sperrbildschirm.","Fokus sehen","Deine Fokusstunden pro Tag und pro Woche, neben deiner Bildschirmzeit, und die Aufgaben, die am meisten davon bekommen haben.","Aufgabe teilen","Teile mit Familie oder Kollegen. Alle sehen dieselben Schritte und Notizen. Halte zwei iPhones aneinander, um eine Aufgabe zu übergeben.","Mit einem Tipp beitreten","Öffne die Einladung und tippe auf Beitreten. Die Aufgabe kommt mit ihren Schritten, Notizen und Personen an.","Widgets","Widgets für Home-Bildschirm, Sperrbildschirm und Standby. Bitte Siri, eine Aufgabe hinzuzufügen oder dir die heutige Liste vorzulesen.","Alles, was eine Aufgabe braucht.","Schritte, Notizen, Anhänge, Sprache und Wiederholungen. Nichts, was du nicht nutzt.","Schritte.","Teile eine Aufgabe in kleinere auf und hake sie nacheinander ab.","Notizen.","Schreib es auf, füge eine Checkliste hinzu oder skizziere die Idee direkt in der Notiz.","Anhänge.","Behalte Fotos, Videos, Links und Zeichnungen bei der Aufgabe, zu der sie gehören.","Sprache.","Halte + und sag es. DOTHING versteht den Namen, das Datum und ob sie sich wiederholt.","Wiederholungen.","Gib einer Aufgabe Datum und Uhrzeit und lass sie täglich, wöchentlich, monatlich oder jährlich wiederkommen.","Sperrbildschirm.","Während du blockierst, bleiben Timer und Aufgabe sichtbar, ohne zu entsperren.","Q4-Präsentation fertigstellen","Heute, 14:00","An Jana zur Durchsicht schicken","Prognose-Folie bauen","Fazit-Folie ergänzen","Du","Heute, 10:37","Mit dem Erfolg in Region West starten. Maximal 12 Folien.","Prognose aktualisieren","Kundenstimmen ergänzen","Ideen für die Torte","Website","Mama morgen um 18 Uhr anrufen","Release am Freitag um 14:30 ausliefern","Design um 9 Uhr prüfen","November 2026","SO","MO","DI","MI","DO","FR","SA","Uhrzeit","10:47","Wiederholen","Täglich","Wöchentlich","Monatlich","Jährlich","Donnerstag, 26. November","8 Apps blockiert","Gemacht für das iPhone Duo.","Nutze die volle Stärke des iPhone Duo, um mehr zu schaffen.","Zu","Offen","Kostenlos starten. Einmal zahlen.","Kein Konto und kein Abo. Kostenlos gibt es 5 offene Aufgaben mit je 3 Schritten. Pro hebt die Grenzen dauerhaft auf. Deine Aufgaben bleiben in deiner eigenen iCloud.","AGB & Datenschutz","Support","DOTHING im App Store laden","Laden im App Store","Funktionen","Sprache","Weniger verwalten.","Mehr erledigen."],"ja":["DOTHING — タスクと集中","ダウンロード","やることを増やさないToDoアプリ。","ごちゃごちゃなし。余計な作業なし。ただ、やるだけ。","パソコンでご覧ですか？読み取ってiPhoneで入手。","タスクを追加","タスクを入力するか、＋を長押しして話すだけ。リストは「今日」と「今後」の2つ。構造はそれだけです。","アプリをブロック","タスクに取り組む間、長押しで気が散るアプリをブロック。タイマーはDynamic Islandとロック画面に表示されます。","集中を見る","日ごと・週ごとの集中時間をスクリーンタイムと並べて表示。いちばん時間を使ったタスクもわかります。","タスクを共有","家族や同僚と共有。全員が同じステップとメモを見られます。2台のiPhoneを近づけてタスクを渡せます。","タップで参加","招待を開いて「参加」をタップ。タスクがステップ、メモ、メンバーと一緒に届きます。","ウィジェット","ホーム画面、ロック画面、スタンバイ用のウィジェット。Siriに頼んでタスクを追加したり、今日のリストを読み上げてもらえます。","タスクに必要なものすべて。","ステップ、メモ、添付、音声、繰り返し。使わないものはありません。","ステップ。","タスクを小さく分けて、ひとつずつチェック。","メモ。","書き留める、チェックリストを足す、メモの中でアイデアをスケッチする。","添付。","写真、ビデオ、リンク、スケッチを、そのタスクと一緒に。","音声。","＋を長押しして話すだけ。DOTHINGが名前、日付、繰り返しを聞き取ります。","繰り返し。","タスクに日時を設定して、毎日・毎週・毎月・毎年、繰り返せます。","ロック画面。","ブロック中は、ロックを解除しなくてもタイマーとタスクが見えます。","Q4の営業資料を仕上げる","今日 14:00","田中さんにレビューを依頼","見通しのスライドを作る","まとめのスライドを追加","自分","今日 10:37","関西エリアの成功事例から始める。スライドは12枚まで。","見通しを更新","お客様の声を追加","ケーキのアイデア","ウェブサイト","明日18時にお母さんに電話","金曜14時30分にリリース","9時にデザインを確認","2026年11月","日","月","火","水","木","金","土","時刻","10:47","繰り返し","毎日","毎週","毎月","毎年","11月26日 木曜日","8個のアプリをブロック中","iPhone Duoのために。","iPhone Duoの力をすべて使って、もっと進めよう。","閉じる","開く","無料で始めて、支払いは一度だけ。","アカウントもサブスクリプションも不要。無料では未完了のタスクを5件、それぞれ3ステップまで。Proなら制限がずっとなくなります。タスクはあなた自身のiCloudに保存されます。","利用規約とプライバシー","サポート","App StoreでDOTHINGをダウンロード","App Storeからダウンロード","機能","言語","管理を減らして。","もっと実行を。"],"ko":["DOTHING — 할 일과 집중","다운로드","할 일을 더 늘리지 않는 할 일 앱.","복잡함 없이. 잡무 없이. 그냥 하기.","컴퓨터로 보고 계신가요? 스캔해서 iPhone에 받으세요.","할 일 추가","할 일을 입력하거나 +를 길게 누르고 말하세요. 목록은 오늘과 예정, 두 가지뿐입니다. 구조는 그게 전부예요.","앱 차단","할 일에 집중하는 동안 길게 눌러 방해되는 앱을 차단하세요. 타이머는 Dynamic Island와 잠금 화면에 계속 표시됩니다.","집중 확인","일별, 주별 집중 시간을 스크린 타임과 나란히 보여 주고, 가장 많은 시간을 쓴 할 일도 알려 줍니다.","할 일 공유","가족이나 동료와 공유하세요. 모두가 같은 단계와 메모를 봅니다. iPhone 두 대를 가까이 대면 할 일을 넘겨줄 수 있습니다.","탭 한 번으로 참여","초대를 열고 참여를 탭하세요. 할 일이 단계, 메모, 참여자와 함께 도착합니다.","위젯","홈 화면, 잠금 화면, 스탠바이용 위젯. Siri에게 할 일을 추가하거나 오늘 목록을 읽어 달라고 하세요.","할 일에 필요한 모든 것.","단계, 메모, 첨부, 음성, 반복. 쓰지 않을 기능은 없습니다.","단계.","할 일을 작게 나누고 하나씩 완료하세요.","메모.","적어 두고, 체크리스트를 추가하거나, 메모 안에서 바로 아이디어를 스케치하세요.","첨부.","사진, 비디오, 링크, 그림을 해당 할 일과 함께 보관하세요.","음성.","+를 길게 누르고 말하세요. DOTHING이 이름, 날짜, 반복 여부를 알아듣습니다.","반복.","할 일에 날짜와 시간을 정하고 매일, 매주, 매월, 매년 다시 돌아오게 하세요.","잠금 화면.","차단하는 동안 잠금을 풀지 않아도 타이머와 할 일이 보입니다.","4분기 영업 자료 마무리","오늘 오후 2:00","지현 님께 검토 요청","전망 슬라이드 만들기","요약 슬라이드 추가","나","오늘 오전 10:37","수도권 성과로 시작하기. 슬라이드는 12장 이내로.","전망 업데이트","고객 후기 추가","생일 케이크 아이디어","웹사이트","내일 오후 6시에 엄마께 전화","금요일 오후 2시 30분에 릴리스","오전 9시에 디자인 검토","2026년 11월","일","월","화","수","목","금","토","시간","오전 10:47","반복","매일","매주","매월","매년","11월 26일 목요일","앱 8개 차단 중","iPhone Duo를 위해 만들었습니다.","iPhone Duo의 모든 성능을 활용해 더 많이 해내세요.","접기","펼치기","무료로 시작하고, 한 번만 결제하세요.","계정도 구독도 필요 없습니다. 무료로는 진행 중인 할 일 5개, 각각 3단계까지 쓸 수 있습니다. Pro는 제한을 영구히 없애 줍니다. 할 일은 사용자의 iCloud에 보관됩니다.","약관 및 개인정보","지원","App Store에서 DOTHING 다운로드","App Store에서 다운로드","기능","언어","관리는 줄이고.","실행은 더 많이."],"zh":["DOTHING — 任务与专注","下载","不给你增加更多事情的待办 App。","没有杂乱。没有瞎忙。只管去做。","在用电脑？扫码下载到你的 iPhone。","添加任务","输入任务，或按住 + 说出来。两个列表：今天和即将到来。结构就这么简单。","屏蔽 App","处理任务时，按住即可屏蔽让你分心的 App。计时器会留在灵动岛和锁定屏幕上。","查看专注","按天和按周查看专注时长，与屏幕使用时间并排显示，还能看到哪些任务占用最多。","共享任务","与家人或同事共享。每个人看到相同的步骤和备注。将两部 iPhone 靠在一起即可移交任务。","轻点即可加入","打开邀请并轻点“加入”。任务会连同步骤、备注和成员一起到达。","小组件","适用于主屏幕、锁定屏幕和待机显示的小组件。让 Siri 添加任务，或为你朗读今天的列表。","任务所需的一切。","步骤、备注、附件、语音和重复。没有你用不上的功能。","步骤。","把任务拆成更小的步骤，逐个勾选完成。","备注。","写下来，添加清单，或直接在备注里画出想法。","附件。","把照片、视频、链接和绘图与所属任务放在一起。","语音。","按住 + 说出来。DOTHING 能听出名称、日期以及是否重复。","重复。","为任务设定日期和时间，让它每天、每周、每月或每年重复出现。","锁定屏幕。","屏蔽期间，无需解锁即可看到计时器和任务。","完成第四季度销售汇报","今天 14:00","发给王丽审阅","做预测那一页","加一页总结","你","今天 10:37","先讲华东区的成绩。控制在 12 页以内。","更新预测","补充客户评价","生日蛋糕灵感","网站","明天下午6点给妈妈打电话","周五下午2点半发布版本","上午9点评审设计","2026年11月","日","一","二","三","四","五","六","时间","10:47","重复","每天","每周","每月","每年","11月26日 星期四","正在屏蔽 8 个 App","为 iPhone Duo 而生。","发挥 iPhone Duo 的全部实力，完成更多。","合上","展开","免费开始，一次付费。","无需账户，无需订阅。免费版可有 5 个进行中的任务，每个 3 个步骤。Pro 永久解除限制。你的任务保存在你自己的 iCloud 中。","条款与隐私","获取支持","在 App Store 下载 DOTHING","在 App Store 下载","功能","语言","少一点管理。","多一点行动。"]};
       var to = words[lang], from = {};
       if (!to) { root.classList.remove('swap'); return; }
       words.keys.forEach(function (k, i) { from[k] = to[i]; });
@@ -1374,38 +1288,15 @@
 
   <script>
     (function () {
-      var KEY = 'dothing-analytics';
-      var box = document.getElementById('consent');
-      var loaded = false;
-      function read() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
-      function write(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
-      function count() {
-        if (loaded) return;
-        loaded = true;
-        var tag = document.createElement('script');
-        tag.async = true;
-        tag.src = 'https://www.googletagmanager.com/gtag/js?id=G-5E3XPWFTD4';
-        document.head.appendChild(tag);
-        window.dataLayer = window.dataLayer || [];
-        window.gtag = function () { dataLayer.push(arguments); };
-        gtag('js', new Date());
-        gtag('config', 'G-5E3XPWFTD4');
-      }
-      // While the card shows, the page is told how tall it stands (--lift), so that on a
-      // narrow window the features' words and dots can sit above it, not under it.
-      function lift() {
-        document.documentElement.style.setProperty('--lift', box.hidden ? '0px' : (box.offsetHeight + 12) + 'px');
-        window.dispatchEvent(new Event('resize'));
-      }
-      var choice = read();
-      if (choice === 'yes') count();
-      else if (choice !== 'no') box.hidden = false;
-      box.querySelector('.yes').onclick = function () { write('yes'); box.hidden = true; lift(); count(); };
-      // A no after a yes: nothing more is sent from the next page load on.
-      box.querySelector('.no').onclick = function () { write('no'); box.hidden = true; lift(); };
-      document.getElementById('consent-again').onclick = function () { box.hidden = false; lift(); };
-      lift();
-      window.addEventListener('load', lift);
+      // The site counts nothing and sets no cookies. It once asked to use Google
+      // Analytics: what that left on a visitor's device is cleared here.
+      try { localStorage.removeItem('dothing-analytics'); } catch (e) {}
+      document.cookie.split(';').forEach(function (c) {
+        var name = c.split('=')[0].trim();
+        if (name.indexOf('_ga') === 0) ['', '; domain=.dothing.app'].forEach(function (d) {
+          document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + d;
+        });
+      });
 
       // The first screen's depth: tell it how far the page has scrolled, while it's in view.
       var hero = document.getElementById('hero');
@@ -1445,53 +1336,6 @@
       }
     })();
   
-    // The headline's two wedges. Each line's run of letters is measured, then
-    // carried by one matrix onto a four-cornered shape in a 1872-wide drawing:
-    // line one tall at the left and short at the right, line two the other way,
-    // their facing edges parallel and the outer edges level.
-    (function () {
-      var runs = document.querySelectorAll('.headline .run');
-      if (runs.length !== 2) return;
-      var WIDE = 1872, SLOPE = 2.7, GAP = -56;
-      function matrix(w, h, q) {
-        // The box (0,0)-(w,h) onto the corners q: top-left, top-right, bottom-right, bottom-left.
-        var x0 = q[0][0], y0 = q[0][1], x1 = q[1][0], y1 = q[1][1], x2 = q[2][0], y2 = q[2][1], x3 = q[3][0], y3 = q[3][1];
-        var dx1 = x1 - x2, dx2 = x3 - x2, sx = x0 - x1 + x2 - x3;
-        var dy1 = y1 - y2, dy2 = y3 - y2, sy = y0 - y1 + y2 - y3;
-        var det = dx1 * dy2 - dx2 * dy1;
-        var g = (sx * dy2 - dx2 * sy) / det, k = (dx1 * sy - sx * dy1) / det;
-        var a = x1 - x0 + g * x1, b = x3 - x0 + k * x3, d = y1 - y0 + g * y1, e = y3 - y0 + k * y3;
-        return 'matrix3d(' + [a / w, d / w, 0, g / w, b / h, e / h, 0, k / h, 0, 0, 1, 0, x0, y0, 0, 1].join(',') + ')';
-      }
-      // Where a run's ink really starts and ends inside its box: a letter sits a
-      // little in from its own edge (an L more than an M), and the run's last
-      // letter carries the spacing meant for a next one. Measured on a canvas.
-      var pen = document.createElement('canvas').getContext('2d');
-      function ink(run, w) {
-        var cs = getComputedStyle(run), text = run.textContent.trim();
-        pen.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-        var first = pen.measureText(text[0]), last = pen.measureText(text[text.length - 1]);
-        var spacing = parseFloat(cs.letterSpacing) || 0;
-        return { left: -first.actualBoundingBoxLeft, right: w - spacing - (last.width - last.actualBoundingBoxRight) };
-      }
-      function place() {
-        var w1 = runs[0].offsetWidth, w2 = runs[1].offsetWidth, h = runs[0].offsetHeight;
-        if (!w1 || !w2) return;
-        var i1 = ink(runs[0], w1), i2 = ink(runs[1], w2);
-        var n1 = i1.right - i1.left, n2 = i2.right - i2.left;
-        // Each line's own middle height, were it flat; both lines lean by the same amount.
-        var m1 = WIDE / n1 * h, m2 = WIDE / n2 * h;
-        var lean = (SLOPE - 1) / (SLOPE + 1) * 2 * Math.min(m1, m2);
-        var big1 = m1 + lean / 2, small1 = m1 - lean / 2, small2 = m2 - lean / 2, big2 = m2 + lean / 2;
-        var L = -WIDE / 2, R = WIDE / 2;
-        // The ink, not the box, runs from edge to edge: both lines start and end together.
-        runs[0].style.transform = matrix(n1, h, [[L, 0], [R, 0], [R, small1], [L, big1]]) + ' translateX(' + (-i1.left) + 'px)';
-        runs[1].style.transform = matrix(n2, h, [[L, big1 + GAP], [R, small1 + GAP], [R, small1 + GAP + big2], [L, big1 + GAP + small2]]) + ' translateX(' + (-i2.left) + 'px)';
-        document.querySelector('.headline').style.setProperty('--hr', ((big1 + GAP + small2) / WIDE).toFixed(4));
-      }
-      place();
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
-    })();
     // The feature phones play their clips while they're on screen, and stop when
     // scrolled away. A phone with two clips shows its still between them. With
     // Reduce Motion on, the stills stay.
@@ -1652,6 +1496,9 @@
         t.flipY = false;
         t.colorSpace = THREE.SRGBColorSpace;
         t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        // No shrunken copies of the picture: blended in, they soften the small words.
+        t.generateMipmaps = false;
+        t.minFilter = THREE.LinearFilter;
         glass[name].map = t;
         glass[name].needsUpdate = true;
       }));
@@ -1678,7 +1525,7 @@
       function fit() {
         const w = canvas.clientWidth, h = canvas.clientHeight;
         if (!w || !h) return;
-        renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+        renderer.setPixelRatio(Math.min(3, window.devicePixelRatio || 1));
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         // The open phone as wide as the picture it stands in for (the canvas is 1.24 of that).
@@ -1904,7 +1751,9 @@
         while (k < last && at[k + 1].y <= mid) k++;
         const a = at[k], b = at[Math.min(k + 1, last)];
         let p = 0;
-        if (k < last && a.y < mid) p = ease(Math.min(1, Math.max(0, ((mid - a.y) / (b.y - a.y) - 0.3) / 0.4)));
+        // From the headline the move (and its turn) takes nearly all of the short scroll there is;
+        // between features, the middle two fifths.
+        if (k < last && a.y < mid) p = ease(Math.min(1, Math.max(0, ((mid - a.y) / (b.y - a.y) - (k ? 0.3 : 0.05)) / (k ? 0.4 : 0.9))));
         let x = a.x + (b.x - a.x) * p, h = a.h + (b.h - a.h) * p;
         // It waits at its first place until that reaches the middle, holds the middle, and leaves with its last.
         let y = k === 0 && a.y > clear.mid ? a.y : k === last ? Math.min(rest, a.y + rest - mid) : k === 0 ? clear.mid + (rest - clear.mid) * p : rest;
@@ -1936,7 +1785,9 @@
         // in where it stands. Leaving, panel and phone go up together.
         const fadeIn = !wide.matches && slide > 0;
         deck.style.transform = 'translateY(' + (fadeIn ? 0 : slide).toFixed(1) + 'px)';
-        deck.style.opacity = fadeIn ? Math.max(0, 1 - slide / (tall * 0.15)).toFixed(3) : '1';
+        // On a wide window the panel rises while the phone is still in the middle, where
+        // its words would cross the phone: it stays unseen until the phone is well on its way aside.
+        deck.style.opacity = fadeIn ? Math.max(0, 1 - slide / (tall * 0.15)).toFixed(3) : k === 0 && wide.matches ? Math.min(1, Math.max(0, (p - 0.35) / 0.4)).toFixed(3) : '1';
         deck.style.visibility = Math.abs(slide) < tall && !(fadeIn && slide >= tall * 0.15) ? 'visible' : 'hidden';
         show(Math.max(1, views.indexOf(want)));
 

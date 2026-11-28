@@ -42,7 +42,7 @@
   </script>
   <style>.swap body { visibility: hidden; }</style>
   <style>
-    /* The support page: the home page's colours, dotted paper, bar and foot, around one column of help. */
+    /* The support page: the home page's colours, bar and foot, around one column of help. */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
@@ -50,15 +50,14 @@
       --bg: #F0F0F0;
       --text: #000000;
       --grey: #86868B;
-      --dot: rgba(0, 0, 0, 0.125);
     }
     @media (prefers-color-scheme: dark) {
-      :root { --bg: #000000; --text: #FFFFFF; --dot: rgba(255, 255, 255, 0.125); }
+      :root { --bg: #000000; --text: #FFFFFF; }
     }
 
     html { overflow-x: clip; }
     body {
-      background: radial-gradient(circle, var(--dot) 1px, transparent 1.25px) 50% 0 / 20px 20px var(--bg);
+      background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Helvetica Neue', Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
