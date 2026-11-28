@@ -51,6 +51,32 @@
         root.classList.add('swap');
         setTimeout(function () { root.classList.remove('swap'); }, 2500);
       }
+
+      // An iPhone Duo is shown itself, with clips recorded on it, in place of the
+      // ordinary iPhone. Safari says only "iPhone", but on a Duo it reports a
+      // stand-in screen of 414 x 896 whichever screen is lit, and a page that
+      // doesn't fit one: about 951 wide open, 382 or 466 on the cover (measured in
+      // the iPhone Duo simulator, iOS 27.2, 28 Nov 2026). window.DUO is 'open',
+      // 'cover' or null, and follows the fold. Only English has Duo clips so far.
+      // (?duo=open or ?duo=cover shows either on any device, to look at them.)
+      var forced = null;
+      try { forced = new URLSearchParams(location.search).get('duo'); } catch (e) {}
+      if (forced !== 'open' && forced !== 'cover') forced = null;
+      var isDuo = !!forced || (/iPhone/.test(navigator.platform || '') && screen.width === 414 && screen.height === 896 &&
+        (window.innerWidth > 896 || (window.innerWidth < window.innerHeight && window.innerWidth !== 414)));
+      function posture() { return forced || (window.innerWidth > window.innerHeight ? 'open' : 'cover'); }
+      window.DUO = isDuo && window.LANG === 'en' ? posture() : null;
+      if (window.DUO) {
+        root.classList.add('on-duo', 'on-duo-' + window.DUO);
+        window.addEventListener('resize', function () {
+          var now = posture();
+          if (now === window.DUO) return;
+          root.classList.remove('on-duo-' + window.DUO);
+          window.DUO = now;
+          root.classList.add('on-duo-' + now);
+          window.dispatchEvent(new Event('duofold'));
+        });
+      }
     })();
   </script>
   <style>.swap body { visibility: hidden; }</style>
@@ -294,6 +320,8 @@
       pointer-events: none;
     }
     .phone.live canvas { opacity: 1; }
+    /* On an iPhone Duo (.on-duo, set in the head): no code to scan, as it is the phone itself. */
+    .on-duo .scan { display: none; }
     /*
       There is one 3D phone for the whole run from the headline to
       the last feature (#stage, drawn by the last script): it holds the middle of
@@ -1347,7 +1375,10 @@
       function load(v) {
         var names = v.dataset.clips.split(' ');
         // English clips are in clips/, the other languages' in clips/fr/, clips/ja/ and so on.
-        v.src = 'clips/' + (window.LANG && window.LANG !== 'en' ? window.LANG + '/' : '') + names[v.turn % names.length] + (dark.matches ? '-dark' : '-light') + '.mp4';
+        // On an iPhone Duo, the clips recorded on its cover or its open screen (clips/duo/).
+        var name = names[v.turn % names.length], tint = dark.matches ? '-dark' : '-light';
+        v.src = window.DUO ? 'clips/duo/' + name + '-' + window.DUO + tint + '.mp4'
+          : 'clips/' + (window.LANG && window.LANG !== 'en' ? window.LANG + '/' : '') + name + tint + '.mp4';
       }
       function play(v) {
         if (!v.getAttribute('src')) load(v);
@@ -1383,6 +1414,10 @@
       });
       // Light or dark changed: the clips follow, like the stills.
       if (dark.addEventListener) dark.addEventListener('change', function () {
+        clips.forEach(function (v) { if (v.getAttribute('src')) change(v); });
+      });
+      // So does a Duo opened or closed: each screen has its own recordings.
+      window.addEventListener('duofold', function () {
         clips.forEach(function (v) { if (v.getAttribute('src')) change(v); });
       });
     })();
@@ -1592,14 +1627,23 @@
       scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
       const camera = new THREE.PerspectiveCamera(14, 1, 0.01, 20);
 
-      const gltf = await new GLTFLoader().loadAsync('models/phone.glb');
+      // On an iPhone Duo (window.DUO, set in the head) the phone is a Duo: the same
+      // model as the Duo section's, open flat or shut to match the visitor's own.
+      const DUO = !!window.DUO;
+      const gltf = await new GLTFLoader().loadAsync(DUO ? 'models/duo.glb' : 'models/phone.glb');
       const model = gltf.scene, turn = new THREE.Group();
       const box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3());
       model.position.sub(box.getCenter(new THREE.Vector3()));
       turn.add(model);
       scene.add(turn);
       let glass = null;
+      // The Duo's two screens, and its fold: the model's own two seconds run from open to shut.
+      const panes = {}, dim = new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false });
+      const mixer = DUO ? new THREE.AnimationMixer(model) : null, fold = DUO ? mixer.clipAction(gltf.animations[0]) : null;
+      if (DUO) { fold.play(); fold.paused = true; }
       model.traverse((o) => {
+        if (DUO && o.isMesh && o.material.name === 'C_StarWhite_Screen_Inner') panes.open = o;
+        if (DUO && o.isMesh && o.material.name === 'C_SW_Screen_Outer') panes.cover = o;
         if (o.isMesh && o.material.name === 'COLOUR_Black_Screen') glass = o.material = new THREE.MeshBasicMaterial({ toneMapped: false });
         // The model's screen has its own island-shaped opening, with the front
         // camera and sensor in it and the dark front glass behind them. The clips
@@ -1609,15 +1653,42 @@
         // the pictures are nudged up to meet it (see `ready`).
         if (o.isMesh && /^Front_(Cam|Sensor|Panel)/.test(o.name)) o.material = new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false });
       });
+      if (DUO) {
+        if (!panes.open || !panes.cover) return;
+        glass = new THREE.MeshBasicMaterial({ toneMapped: false });
+      }
       if (!glass) return;
       // How much taller than the phone a canvas is: room for the near edge as it turns.
-      const ROOM = 1.14, SLIM = size.x / size.y;
-      camera.position.set(0, 0, size.y * ROOM / (2 * Math.tan(camera.fov * Math.PI / 360)));
+      const ROOM = 1.14;
+      let SLIM = size.x / size.y;
+      // The Duo as the visitor holds it: flat with the inside screen lit, or shut with the
+      // cover screen lit and the other one dark. Its outline changes, so it is measured
+      // and set in the middle again each time.
+      function pose() {
+        if (!DUO) return;
+        const open = window.DUO === 'open';
+        fold.time = open ? 0 : gltf.animations[0].duration * 0.999;
+        mixer.update(0);
+        panes.open.material = open ? glass : dim;
+        panes.cover.material = open ? dim : glass;
+        model.position.set(0, 0, 0);
+        model.updateMatrixWorld(true);
+        // The fold is done with bones, and a boned part keeps the outline it was first
+        // measured with: each is measured again as it now stands.
+        model.traverse((o) => { if (o.isSkinnedMesh) { o.skeleton.update(); o.computeBoundingBox(); } });
+        box.setFromObject(model);
+        box.getSize(size);
+        model.position.sub(box.getCenter(new THREE.Vector3()));
+        SLIM = size.x / size.y;
+      }
+      pose();
+      const aim = () => camera.position.set(0, 0, size.y * ROOM / (2 * Math.tan(camera.fov * Math.PI / 360)));
+      aim();
 
       // Each place's two screens: its still, and (a feature) its clip once that is playing.
       // No smaller copies of a picture are kept: a screen is drawn near its own size, and
       // blending in a half-size copy only softened it.
-      const ready = (t) => { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.offset.y = 0.0031; return t; };
+      const ready = (t) => { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); if (!DUO) t.offset.y = 0.0031; return t; };
       const views = marks.map((el) => {
         const v = { el, canvas: el.querySelector('canvas'), video: el.querySelector('video'), img: el.querySelector('picture.screen img'), seen: false, still: null, clip: null, src: '', w: 0, h: 0, drawn: '' };
         v.pen = v.canvas.getContext('2d');
@@ -1634,7 +1705,13 @@
         // In another language every still has its own picture in that language's folder:
         // a feature's is its clip's opening, named after the clip.
         const tint = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        const src = v.words
+        // On a Duo: its own Home (open, or the cover's) under the headline, at the size the
+        // Duo's own screen can show (2400 wide open, 1398 on the cover), and each feature's
+        // Duo clip's opening (all in shots/duo/).
+        const src = DUO
+          ? (v.words ? 'shots/duo/' + v.video.dataset.clips.split(' ')[0] + '-' + window.DUO + '-' + tint + '.jpg'
+            : 'shots/duo/home-' + window.DUO + '-' + tint + '.jpg')
+          : v.words
           ? (HERE ? 'shots/' + HERE + v.video.dataset.clips.split(' ')[0] + '-' + tint + '.jpg' : v.img.currentSrc || v.img.src)
           : 'shots/' + HERE + 'home-hd-' + tint + '.jpg';
         if (!src || src === v.src) return;
@@ -1740,7 +1817,14 @@
           // Under the headline it is in the middle; in the features, on the right of the
           // page's column (wide) or in the middle between its words (narrow).
           const cw = document.documentElement.clientWidth;
-          return { v, x: i === 0 ? r.left + r.width / 2 : cw / 2 + (wide.matches ? Math.min(cw, 1120) * 0.22 : 0), y, h, lean: 0 };
+          let px = i === 0 ? r.left + r.width / 2 : cw / 2 + (wide.matches ? Math.min(cw, 1120) * 0.22 : 0), ph = h;
+          // An open Duo is wider than it is tall: it is kept inside the window, and beside
+          // the features' words it takes no more than about half the width.
+          if (SLIM > 1) {
+            ph = Math.min(ph, cw * (i === 0 || !wide.matches ? 0.82 : 0.5) / SLIM);
+            if (i && wide.matches) px = Math.min(px, cw - ph * SLIM / 2 - 28);
+          }
+          return { v, x: px, y: i === 0 ? r.top + ph / 2 : y, h: ph, lean: 0 };
         });
         const mid = tall / 2, last = at.length - 1;
         // Where a feature's phone rests: the window's middle, or on a narrow window
@@ -1832,6 +1916,8 @@
       window.addEventListener('scroll', wake, { passive: true });
       window.addEventListener('resize', wake);
       wide.addEventListener('change', () => { stageDrawn = ''; wake(); });
+      // The visitor's Duo opened or closed: the model follows, and every screen is fetched again.
+      window.addEventListener('duofold', () => { pose(); aim(); stageH = 0; stageDrawn = ''; wake(); });
       window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => setTimeout(wake, 50));
       views.forEach((v) => {
         if (v.video) ['playing', 'pause', 'loadeddata'].forEach((e) => v.video.addEventListener(e, wake));
