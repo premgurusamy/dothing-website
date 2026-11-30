@@ -1378,6 +1378,9 @@
         v.src = window.DUO ? 'clips/duo/' + here + name + '-' + window.DUO + tint + '.mp4' : 'clips/' + here + name + tint + '.mp4';
       }
       function play(v) {
+        // The first feature's clip waits while the travelling phone is still turning
+        // its way down from the headline; the phone says when it has settled (clipGo).
+        if (window.clipHeld && window.clipHeld(v)) return;
         if (!v.getAttribute('src')) load(v);
         var p = v.play();
         if (p && p.catch) p.catch(function () {});
@@ -1386,6 +1389,17 @@
         v.classList.remove('on');
         setTimeout(function () { load(v); if (v.seen) play(v); }, 450);
       }
+      window.clipGo = function (v) { if (v.seen) play(v); };
+      // Back to a clip's beginning while it is stopped, so its next showing starts afresh;
+      // where the browser can't rewind, the clip is dropped and fetched again when played.
+      window.clipRewind = function (v) {
+        if (!v.getAttribute('src') || !v.currentTime) return;
+        v.pause();
+        v.currentTime = 0;
+        setTimeout(function () {
+          if (v.paused && v.currentTime > 0.3) { v.classList.remove('on'); v.removeAttribute('src'); v.load(); }
+        }, 400);
+      };
       var watch = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
           var v = e.target;
@@ -1676,19 +1690,40 @@
       function pose() {
         if (!DUO) return;
         const open = window.DUO === 'open';
-        fold.time = open ? 0 : gltf.animations[0].duration * 0.999;
-        mixer.update(0);
+        // Open, the cover screen isn't dark: it shows the app's cover Home, seen as the
+        // Duo folds and turns on its way from the headline (see `outside`).
         panes.open.material = open ? glass : dim;
-        panes.cover.material = open ? dim : glass;
+        panes.cover.material = open ? outer : glass;
+        // Both outlines' middles are kept (see `bend`); the one it stands in is measured last.
+        if (open) { shutMid.copy(stand(1)); flatMid.copy(stand(0)); } else { flatMid.copy(stand(0)); shutMid.copy(stand(1)); }
+        box.getSize(size);
+        model.position.copy(open ? flatMid : shutMid).negate();
+        bent = open ? 0 : 1;
+        SLIM = size.x / size.y;
+      }
+      // The model folded this far (0 flat, 1 shut) and measured where it stands: its middle.
+      const flatMid = new THREE.Vector3(), shutMid = new THREE.Vector3();
+      const outer = new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false });
+      let bent = 0;
+      function stand(f) {
+        fold.time = f * gltf.animations[0].duration * 0.999;
+        mixer.update(0);
         model.position.set(0, 0, 0);
         model.updateMatrixWorld(true);
         // The fold is done with bones, and a boned part keeps the outline it was first
         // measured with: each is measured again as it now stands.
         model.traverse((o) => { if (o.isSkinnedMesh) { o.skeleton.update(); o.computeBoundingBox(); } });
         box.setFromObject(model);
-        box.getSize(size);
-        model.position.sub(box.getCenter(new THREE.Vector3()));
-        SLIM = size.x / size.y;
+        return box.getCenter(new THREE.Vector3());
+      }
+      // An open Duo folds part-way or shut and back (from the headline to the first
+      // feature), staying in the middle of its canvas as its outline narrows.
+      function bend(f) {
+        if (!DUO || f === bent) return;
+        bent = f;
+        fold.time = f * gltf.animations[0].duration * 0.999;
+        mixer.update(0);
+        model.position.lerpVectors(flatMid, shutMid, f).negate();
       }
       pose();
       const aim = () => camera.position.set(0, 0, size.y * ROOM / (2 * Math.tan(camera.fov * Math.PI / 360)));
@@ -1729,6 +1764,89 @@
       }
       const playing = (v) => !!v.video && v.video.classList.contains('on') && v.video.readyState >= 2;
       const face = (v) => (playing(v) ? v.clip : v.still);
+
+      // ── An open Duo's fold, on its way from the headline to the first feature ──
+      // Its cover screen shows the app's Home as the cover has it, in the visitor's
+      // language and light or dark; black until that picture has come.
+      let outerSrc = '';
+      function outside() {
+        const src = 'shots/duo/' + HERE + 'home-cover-' + (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') + '.jpg';
+        if (src === outerSrc) return;
+        outerSrc = src;
+        loader.load(src, (t) => {
+          if (outerSrc !== src) return;
+          outer.map = ready(t); outer.color.setScalar(1); outer.needsUpdate = true;
+          stageDrawn = ''; wake();
+        });
+      }
+      // And, as in the Duo section, the inside screen's left half goes out of focus as
+      // it folds and clears as it opens: the screen (a still, or the clip's frame) is
+      // painted on a canvas, with two blurred copies of that half over it, a heavy one
+      // and a light one. `to` is 0 fully out of focus, 1 sharp.
+      const pane = document.createElement('canvas'), pen = pane.getContext('2d');
+      const veil = document.createElement('canvas'), veilPen = veil.getContext('2d');
+      const hazes = new WeakMap();
+      let mist = null, misted = '';
+      function haze(img, iw, ih, by) {
+        // A blur every browser can do: halve the half-picture again and again until
+        // it's tiny, then double it back up part of the way.
+        const step = (from, sw, sh, w, h) => {
+          const c = document.createElement('canvas');
+          c.width = Math.max(2, Math.round(w)); c.height = Math.max(2, Math.round(h));
+          const g = c.getContext('2d');
+          g.imageSmoothingQuality = 'high';
+          g.drawImage(from, 0, 0, sw, sh, 0, 0, c.width, c.height);
+          return c;
+        };
+        let c = step(img, iw / 2, ih, iw / 4, ih / 2);
+        while (c.width > iw / 2 / by) c = step(c, c.width, c.height, c.width / 2, c.height / 2);
+        for (let i = 0; i < 3; i++) c = step(c, c.width, c.height, c.width * 2, c.height * 2);
+        return c;
+      }
+      function soften(v, to) {
+        const clip = playing(v), src = clip ? v.video : v.still && v.still.image;
+        if (!src) return null;
+        const w = src.videoWidth || src.naturalWidth || src.width, h = src.videoHeight || src.naturalHeight || src.height;
+        if (!w || !h) return null;
+        if (!mist || pane.width !== w || pane.height !== h) {
+          if (mist) mist.dispose();
+          pane.width = w; pane.height = h;
+          veil.width = Math.ceil(w / 2); veil.height = h;
+          mist = ready(new THREE.CanvasTexture(pane));
+          misted = '';
+        }
+        const key = (clip ? 'clip' : v.src) + ' ' + to.toFixed(3);
+        if (!clip && key === misted) return mist;
+        misted = key;
+        const half = w / 2, much = [1 - (to - 0.55) / 0.45, 1 - (to - 0.2) / 0.5].map((m) => Math.min(1, Math.max(0, m)));
+        // A still's two copies are made once; a clip's with each of its frames.
+        let hazy = clip ? null : hazes.get(src);
+        if (!hazy) {
+          hazy = [much[0] || !clip ? haze(src, w, h, 16) : null, much[1] || !clip ? haze(src, w, h, 64) : null];
+          if (!clip) hazes.set(src, hazy);
+        }
+        pen.globalAlpha = 1;
+        pen.drawImage(src, 0, 0, w, h);
+        hazy.forEach((soft, i) => {
+          if (!soft || !much[i]) return;
+          // The haze thins out toward the hinge, so no line shows down the middle.
+          veilPen.globalCompositeOperation = 'source-over';
+          veilPen.clearRect(0, 0, veil.width, h);
+          veilPen.imageSmoothingQuality = 'high';
+          veilPen.drawImage(soft, 0, 0, half, h);
+          const fade = veilPen.createLinearGradient(half * 0.72, 0, half, 0);
+          fade.addColorStop(0, 'rgba(0,0,0,1)');
+          fade.addColorStop(1, 'rgba(0,0,0,0)');
+          veilPen.globalCompositeOperation = 'destination-in';
+          veilPen.fillStyle = fade;
+          veilPen.fillRect(0, 0, half, h);
+          pen.globalAlpha = much[i];
+          pen.drawImage(veil, 0, 0);
+        });
+        pen.globalAlpha = 1;
+        mist.needsUpdate = true;
+        return mist;
+      }
       // One hidden drawing surface; whatever is drawn on it is copied to the canvas it's for.
       let W = 0, H = 0;
       function room(w, h) {
@@ -1759,7 +1877,8 @@
       let staged = false, stageDrawn = '', stageH = 0;
       const ease = (t) => t * t * (3 - 2 * t);
       const FADE = 1.5;
-      let showing = null, lit = 1, ticked = 0;
+      let showing = null, lit = 1, ticked = 0, held = true, rewound = true;
+      window.clipHeld = (video) => held && video === views[1].video;
       // The panel: a heading button and a paragraph for each feature, taken from the page.
       const deck = document.getElementById('deck'), heads = deck.querySelector('ol'), says = deck.querySelector('.says'), dots = deck.querySelector('.dots');
       let shown = -1;
@@ -1848,6 +1967,17 @@
         // between features, the middle two fifths.
         if (k < last && a.y < mid) p = ease(Math.min(1, Math.max(0, ((mid - a.y) / (b.y - a.y) - (k ? 0.3 : 0.05)) / (k ? 0.4 : 0.9))));
         let x = a.x + (b.x - a.x) * p, h = a.h + (b.h - a.h) * p;
+        // The first feature's clip starts once the phone has arrived there, not during
+        // its turn on the way down; turning back up to the headline, it stops.
+        const wait = k === 0 && p < 1, first = at[1].v.video;
+        if (wait !== held) {
+          held = wait;
+          if (first) { if (held) first.pause(); else if (window.clipGo) window.clipGo(first); }
+        }
+        // All the way back under the headline, that clip is rewound: coming down again,
+        // it plays from its beginning.
+        if (k === 0 && p === 0 && first && !rewound) { rewound = true; if (window.clipRewind) window.clipRewind(first); }
+        if (!wait) rewound = false;
         // It waits at its first place until that reaches the middle, holds the middle, and leaves with its last.
         let y = k === 0 && a.y > clear.mid ? a.y : k === last ? Math.min(rest, a.y + rest - mid) : k === 0 ? clear.mid + (rest - clear.mid) * p : rest;
         // The panel comes in with the first feature, stays, and leaves with the last.
@@ -1862,7 +1992,10 @@
         // The one exception: from the headline to the first feature (and back) the
         // phone turns once fully round as the page scrolls, and the screen changes
         // behind its back, half-way, with no fade.
+        // An open Duo also folds shut and opens again as it turns, and the screen
+        // changes while it is shut, behind its back.
         const spin = k === 0 && p > 0 && p < 1 ? p : 0;
+        const folds = DUO && window.DUO === 'open', shut = folds ? Math.min(1, Math.sin(Math.PI * spin) * 1.05) : 0;
         if (spin && showing !== want && (showing === at[0].v || showing === at[1].v)) { showing = want; lit = 1; }
         if (showing !== want) { lit = Math.max(0, lit - step); if (!lit) showing = want; }
         else lit = Math.min(1, lit + step);
@@ -1870,7 +2003,12 @@
         if (!fading) ticked = 0;
         const now = showing;
         still(now); still(want);
-        const tex = face(now), glow = ease(lit);
+        let tex = face(now);
+        const glow = ease(lit);
+        if (folds) {
+          outside();
+          if (shut > 0 && tex) tex = soften(now, Math.min(1, Math.max(0, (1 - shut - 0.62) / 0.38))) || tex;
+        }
         // The bar among the dots fills as the clip in view plays.
         if (now.dot && now.video) now.dot.style.setProperty('--p', playing(now) && now.video.duration ? (now.video.currentTime / now.video.duration).toFixed(3) : '0');
         // On a narrow window its words sit over and under the phone, which is already
@@ -1900,9 +2038,10 @@
         const moving = playing(now) || fading;
         if (tex && on) {
           const ry = spin * Math.PI * 2;
-          const key = tex.uuid + ' ' + glow.toFixed(3) + ' ' + ry.toFixed(4);
+          const key = tex.uuid + ' ' + glow.toFixed(3) + ' ' + ry.toFixed(4) + ' ' + shut.toFixed(4);
           if (moving || key !== stageDrawn) {
             stageDrawn = key;
+            if (folds) bend(shut);
             glass.color.setScalar(glow);
             paint(stagePen, stage.width, stage.height, tex, ry, 0);
           }
