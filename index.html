@@ -1937,6 +1937,7 @@
           if (to - from > 160) free = { mid: (from + to) / 2, h: to - from };
         }
         // Where each place is now: its middle, how tall the phone is there, and its lean.
+        const listEnd = SLIM > 1 && wide.matches ? heads.getBoundingClientRect().right : 0;
         const at = views.map((v, i) => {
           const r = v.el.getBoundingClientRect(), h = i && free ? Math.min(free.h, (document.documentElement.clientWidth - 56) / SLIM) : Math.min(r.height, clear.h);
           // Under the headline the phone hangs from its place's top; in a feature it sits at its middle.
@@ -1950,7 +1951,13 @@
           // the features' words it takes no more than about half the width.
           if (SLIM > 1) {
             ph = Math.min(ph, cw * (i === 0 || !wide.matches ? 0.82 : 0.5) / SLIM);
-            if (i && wide.matches) px = Math.min(px, cw - ph * SLIM / 2 - 28);
+            // Beside the list it has the room from the list's right edge to the window's:
+            // no wider than that, and never over the words.
+            if (i && wide.matches) {
+              const from = listEnd + 32, to = cw - 28;
+              ph = Math.min(ph, Math.max(120, to - from) / SLIM);
+              px = Math.min(Math.max(px, from + ph * SLIM / 2), to - ph * SLIM / 2);
+            }
           }
           return { v, x: px, y: i === 0 ? r.top + ph / 2 : y, h: ph, lean: 0 };
         });
